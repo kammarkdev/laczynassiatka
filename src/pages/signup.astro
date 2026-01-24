@@ -1,0 +1,12 @@
+---
+import AuthLayout from "../layouts/AuthLayout.astro";
+import { AuthProviders } from "../components/AuthProviders";
+import { SignupForm } from "../components/SignupForm";
+---
+
+<AuthLayout>
+  <AuthProviders client:only="react">
+    <SignupForm />
+  </AuthProviders>
+</AuthLayout>
+

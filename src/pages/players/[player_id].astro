@@ -1,0 +1,17 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import { PlayerView } from "../../components/PlayerView";
+
+const { player_id } = Astro.params;
+
+// Validate UUID
+const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+if (!player_id || !uuidRegex.test(player_id)) {
+  return Astro.redirect("/404");
+}
+---
+
+<MainLayout>
+  <PlayerView playerId={player_id} />
+</MainLayout>
+

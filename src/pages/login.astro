@@ -1,0 +1,11 @@
+---
+import AuthLayout from "../layouts/AuthLayout.astro";
+import { LoginForm } from "../components/LoginForm";
+
+const returnUrl = Astro.url.searchParams.get("returnUrl") || undefined;
+---
+
+<AuthLayout>
+  <LoginForm returnUrl={returnUrl} client:only="react" />
+</AuthLayout>
+

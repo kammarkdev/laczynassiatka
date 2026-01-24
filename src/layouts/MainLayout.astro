@@ -1,0 +1,15 @@
+---
+import Layout from "./Layout.astro";
+import { AppProviders } from "../components/AppProviders";
+
+interface Props {
+  title?: string;
+}
+
+const { title = "Volleyball Teams Knowledge Base" } = Astro.props;
+---
+
+<Layout title={title}>
+  <AppProviders client:only="react" />
+</Layout>
+

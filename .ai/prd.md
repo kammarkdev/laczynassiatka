@@ -24,6 +24,7 @@ Te problemy prowadzą do frustracji użytkowników, utraty czasu oraz podejmowan
 ## 3. Wymagania funkcjonalne
 
 ### 3.1 Struktura bazy danych
+
 - Tabela Player: przechowywanie danych zawodników (imię, nazwisko, data urodzenia, wzrost, waga, zasięg w ataku, zasięg w bloku, kraj pochodzenia, pozycja)
 - Tabela Coach: dane trenerów
 - Tabela Leagues: informacje o ligach
@@ -34,6 +35,7 @@ Te problemy prowadzą do frustracji użytkowników, utraty czasu oraz podejmowan
 - Tabela SeasonsLeagues: powiązania sezon-liga-klub
 
 ### 3.2 Interfejs użytkownika
+
 - Strona główna z ikonami flag krajów i nazwami dostępnych lig w aktualnym sezonie
 - Widok klubu z tabelą składu zawierającą: numer koszulki, imię i nazwisko, data urodzenia, wzrost, waga, zasięg w ataku, zasięg w bloku, kraj (ikona flagi), pozycja
 - Dropdown do przełączania między sezonami w widoku klubu
@@ -41,18 +43,21 @@ Te problemy prowadzą do frustracji użytkowników, utraty czasu oraz podejmowan
 - Sortowanie składu domyślnie według numerów koszulek z możliwością zmiany kryteriów
 
 ### 3.3 System użytkowników
+
 - Rejestracja i logowanie użytkowników
 - Funkcjonalność polubienia klubów (ikona serca) z zapisem w relacji użytkownik-klub
 - Widok listy ulubionych klubów dla zalogowanych użytkowników
 - Textarea do zgłaszania brakujących składów w formacie JSON z walidacją
 
 ### 3.4 Panel administracyjny
+
 - System logowania dla administratora
 - Interfejs do akceptacji/odrzucenia zgłoszeń użytkowników
 - Log działań AI z raportowaniem znalezionych aktualizacji i różnic
 - Możliwość ręcznego dodawania/edytowania danych
 
 ### 3.5 Integracja AI
+
 - Automatyczne wyszukiwanie składów ze stron lig i innych źródeł
 - Okresowe sprawdzanie źródeł pod kątem aktualizacji składów
 - Analiza i przetwarzanie znalezionych danych w oparciu o przykłady treningowe
@@ -61,6 +66,7 @@ Te problemy prowadzą do frustracji użytkowników, utraty czasu oraz podejmowan
 ## 4. Granice produktu
 
 ### 4.1 Funkcjonalności wyłączone z MVP
+
 - Edycja składów przez użytkowników końcowych
 - Funkcje społecznościowe i system komentarzy
 - Szczegółowe statystyki zawodników poza podstawowymi danymi
@@ -71,12 +77,14 @@ Te problemy prowadzą do frustracji użytkowników, utraty czasu oraz podejmowan
 - Analityka użytkowania
 
 ### 4.2 Ograniczenia techniczne
+
 - Skupienie na kilku podstawowych ligach w fazie MVP
 - Brak optymalizacji wydajności zapytań (priorytet na prostotę architektury)
 - Jeden poziom uprawnień administratora
 - 30-dniowy okres przechowywania zgłoszeń użytkowników po decyzji administratora
 
 ### 4.3 Ograniczenia biznesowe
+
 - Brak planów monetyzacji w pierwszej fazie
 - Projekt realizowany po godzinach pracy z ograniczonymi zasobami
 - Timeline: kilka godzin na implementację podstawowej funkcjonalności
@@ -84,63 +92,77 @@ Te problemy prowadzą do frustracji użytkowników, utraty czasu oraz podejmowan
 ## 5. Historyjki użytkowników
 
 ### US-001: Przeglądanie dostępnych lig
+
 Jako użytkownik chcę zobaczyć dostępne ligi na stronie głównej, aby móc wybrać interesującą mnie ligę.
 
 Kryteria akceptacji:
+
 - Strona główna wyświetla ikony flag krajów z nazwami lig
 - Ligi są pogrupowane według aktualnego sezonu
 - Kliknięcie w ligę przekierowuje do listy klubów w tej lidze
 - Interfejs jest responsywny i działa na różnych rozmiarach ekranów
 
 ### US-002: Wybór i przeglądanie klubu
+
 Jako użytkownik chcę wybrać klub z listy, aby zobaczyć jego aktualny skład.
 
 Kryteria akceptacji:
+
 - Lista klubów w lidze jest alfabetycznie posortowana
 - Kliknięcie w klub przekierowuje do widoku składu
 - Wyświetlany jest aktualny sezon jako domyślny
 - Informacje o klubie są widoczne (nazwa, liga, sezon)
 
 ### US-003: Przeglądanie składu klubu
+
 Jako użytkownik chcę zobaczyć skład klubu w prostej tabeli, aby poznać podstawowe informacje o zawodnikach.
 
 Kryteria akceptacji:
+
 - Tabela zawiera kolumny: numer koszulki, imię i nazwisko, data urodzenia, wzrost, waga, zasięg w ataku, zasięg w bloku, kraj (flaga), pozycja
 - Domyślne sortowanie według numerów koszulek
 - Możliwość sortowania według innych kolumn przez kliknięcie w nagłówek
 - Flagi krajów wyświetlane jako ikony z bibliotek frontendowych
 
 ### US-004: Przełączanie między sezonami klubu
+
 Jako użytkownik chcę móc przełączać się między różnymi sezonami klubu, aby porównać składy w czasie.
 
 Kryteria akceptacji:
+
 - Dropdown z dostępnymi sezonami dla danego klubu
 - Zmiana sezonu odświeża tabelę składu bez przeładowania strony
 - Aktualny sezon jest domyślnie zaznaczony
 - Jeśli klub nie ma danych dla danego sezonu, wyświetlany jest odpowiedni komunikat
 
 ### US-005: Przeglądanie profilu zawodnika
+
 Jako użytkownik chcę kliknąć na zawodnika, aby zobaczyć jego szczegółowe informacje i historię klubową.
 
 Kryteria akceptacji:
+
 - Profil zawiera wszystkie podstawowe dane zawodnika
 - Historia klubów wyświetlana chronologicznie (najnowsze na górze)
 - Każda pozycja w historii zawiera: klub, sezon, flagę zmiany klubu w trakcie sezonu
 - Link powrotny do składu klubu
 
 ### US-006: Rejestracja użytkownika
+
 Jako nowy użytkownik chcę założyć konto, aby móc korzystać z funkcji personalizacji.
 
 Kryteria akceptacji:
+
 - Formularz rejestracji z polami: email, hasło, potwierdzenie hasła
 - Walidacja poprawności emaila i siły hasła
 - Komunikat o sukcesie rejestracji
 - Przekierowanie do logowania po udanej rejestracji
 
 ### US-007: Logowanie użytkownika
+
 Jako zarejestrowany użytkownik chcę się zalogować, aby uzyskać dostęp do spersonalizowanych funkcji.
 
 Kryteria akceptacji:
+
 - Formularz logowania z polami email i hasło
 - Walidacja danych logowania
 - Komunikat o błędzie przy nieprawidłowych danych
@@ -148,27 +170,33 @@ Kryteria akceptacji:
 - Opcja "Zapamiętaj mnie"
 
 ### US-008: Polubienie klubu
+
 Jako zalogowany użytkownik chcę móc polubić klub, aby dodać go do swojej listy ulubionych.
 
 Kryteria akceptacji:
+
 - Ikona serca widoczna na stronie klubu dla zalogowanych użytkowników
 - Kliknięcie zmienia stan ikony (puste/wypełnione serce)
 - Zmiana stanu zapisywana w bazie danych
 - Komunikat potwierdzający dodanie/usunięcie z ulubionych
 
 ### US-009: Przeglądanie ulubionych klubów
+
 Jako zalogowany użytkownik chcę zobaczyć listę moich ulubionych klubów, aby szybko do nich dotrzeć.
 
 Kryteria akceptacji:
+
 - Dedykowana strona z listą ulubionych klubów
 - Link do tej strony widoczny w menu użytkownika
 - Każdy klub na liście linkuje do jego aktualnego składu
 - Możliwość usunięcia klubu z ulubionych bezpośrednio z listy
 
 ### US-010: Zgłaszanie brakującego składu
+
 Jako zalogowany użytkownik chcę zgłosić brakujący skład, aby pomóc w uzupełnieniu bazy danych.
 
 Kryteria akceptacji:
+
 - Formularz z textarea do wprowadzenia danych w formacie JSON
 - Walidacja poprawności składni JSON
 - Komunikat o błędzie przy nieprawidłowym formacie
@@ -176,36 +204,44 @@ Kryteria akceptacji:
 - Informacja o czasie oczekiwania na akceptację administratora
 
 ### US-011: Wylogowanie użytkownika
+
 Jako zalogowany użytkownik chcę się wylogować, aby bezpiecznie zakończyć sesję.
 
 Kryteria akceptacji:
+
 - Link/przycisk wylogowania widoczny w menu użytkownika
 - Kliknięcie kończy sesję użytkownika
 - Przekierowanie na stronę główną
 - Komunikat potwierdzający wylogowanie
 
 ### US-012: Logowanie administratora
+
 Jako administrator chcę się zalogować do panelu administracyjnego, aby zarządzać systemem.
 
 Kryteria akceptacji:
+
 - Oddzielny formularz logowania dla administratora
 - Wyższe wymagania bezpieczeństwa (silne hasło obowiązkowe)
 - Przekierowanie do panelu administracyjnego po udanym logowaniu
 - Log próby logowania w systemie
 
 ### US-013: Przeglądanie zgłoszeń użytkowników
+
 Jako administrator chcę zobaczyć listę zgłoszeń użytkowników, aby móc je zweryfikować i zaakceptować.
 
 Kryteria akceptacji:
+
 - Lista wszystkich oczekujących zgłoszeń
 - Wyświetlanie: autora, daty zgłoszenia, podglądu danych JSON
 - Sortowanie według daty zgłoszenia (najnowsze na górze)
 - Filtrowanie według statusu (oczekujące/zaakceptowane/odrzucone)
 
 ### US-014: Akceptacja/odrzucenie zgłoszenia
+
 Jako administrator chcę zaakceptować lub odrzucić zgłoszenie użytkownika, aby kontrolować jakość danych w systemie.
 
 Kryteria akceptacji:
+
 - Przyciski "Akceptuj" i "Odrzuć" dla każdego zgłoszenia
 - Podgląd szczegółów zgłoszenia przed podjęciem decyzji
 - Opcjonalne pole komentarza przy odrzuceniu
@@ -213,9 +249,11 @@ Kryteria akceptacji:
 - Log działania w systemie
 
 ### US-015: Przeglądanie logów AI
+
 Jako administrator chcę zobaczyć logi działania AI, aby monitorować automatyczne aktualizacje składów.
 
 Kryteria akceptacji:
+
 - Chronologiczna lista działań AI
 - Każdy wpis zawiera: datę, źródło, typ działania, wynik
 - Filtrowanie według typu działania i źródła
@@ -223,9 +261,11 @@ Kryteria akceptacji:
 - Eksport logów do pliku tekstowego
 
 ### US-016: Ręczne dodawanie/edycja danych
+
 Jako administrator chcę móc ręcznie dodać lub edytować dane, aby poprawić błędy lub dodać brakujące informacje.
 
 Kryteria akceptacji:
+
 - Formularz dodawania nowego zawodnika/trenera/klubu
 - Formularz edycji istniejących rekordów
 - Walidacja poprawności wprowadzanych danych
@@ -233,18 +273,22 @@ Kryteria akceptacji:
 - Potwierdzenie przed zapisaniem zmian
 
 ### US-017: Obsługa błędów 404
+
 Jako użytkownik chcę zobaczyć przyjazną stronę błędu, gdy próbuję uzyskać dostęp do nieistniejącej strony.
 
 Kryteria akceptacji:
+
 - Dedykowana strona 404 z przyjaznym komunikatem
 - Link powrotny na stronę główną
 - Informacja o możliwych przyczynach błędu
 - Zachowanie spójnego designu ze stroną
 
 ### US-018: Obsługa błędów serwera
+
 Jako użytkownik chcę zostać poinformowany o problemach serwera w sposób zrozumiały.
 
 Kryteria akceptacji:
+
 - Strona błędu 500 z odpowiednim komunikatem
 - Informacja o tym, że problem jest po stronie serwera
 - Sugestia spróbowania ponownie za chwilę
@@ -253,24 +297,29 @@ Kryteria akceptacji:
 ## 6. Metryki sukcesu
 
 ### 6.1 Główne kryterium sukcesu
+
 - 90% składów generowanych przez AI jest akceptowanych przez administratora bez konieczności modyfikacji
 
 ### 6.2 Wskaźniki zaangażowania użytkowników
+
 - Użytkownicy aktywnie korzystają z funkcjonalności polubienia klubów (minimum 20% zarejestrowanych użytkowników ma przynajmniej jeden ulubiony klub)
 - Średnio 3+ klubów polubione przez aktywnego użytkownika
 - Tygodniowy powrót użytkowników na poziomie minimum 40%
 
 ### 6.3 Wskaźniki jakości danych
+
 - Pokrycie składów: minimum 80% klubów z podstawowych lig ma kompletne składy na aktualny sezon
 - Aktualność danych: maksymalnie 7 dni opóźnienia w aktualizacji składów względem źródeł
 - Dokładność danych: mniej niż 5% zgłoszeń błędów w danych przez użytkowników
 
 ### 6.4 Wskaźniki techniczne
+
 - Dostępność systemu na poziomie 99%+ (maksymalnie 7 godzin przestoju miesięcznie)
 - Czas ładowania strony poniżej 3 sekund dla 95% użytkowników
 - Brak krytycznych błędów bezpieczeństwa
 
 ### 6.5 Wskaźniki społeczności
+
 - Minimum 10 zgłoszeń składów przez użytkowników miesięcznie po pierwszych 3 miesiącach
 - 70%+ zgłoszonych przez użytkowników składów jest akceptowanych przez administratora
 - Średni czas odpowiedzi administratora na zgłoszenia nie przekracza 48 godzin
