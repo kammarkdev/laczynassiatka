@@ -1,5 +1,8 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
+import { HomePageWrapper } from "../components/pages/HomePageWrapper";
 ---
 
-<MainLayout />
+<MainLayout>
+  <HomePageWrapper client:only="react" />
+</MainLayout>

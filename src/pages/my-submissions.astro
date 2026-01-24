@@ -1,9 +1,9 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
-import { MySubmissionsList } from "../components/MySubmissionsList";
+import { MySubmissionsPageWrapper } from "../components/pages/MySubmissionsPageWrapper";
 ---
 
 <MainLayout>
-  <MySubmissionsList />
+  <MySubmissionsPageWrapper client:only="react" />
 </MainLayout>
 

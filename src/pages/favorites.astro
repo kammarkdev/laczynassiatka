@@ -1,9 +1,9 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
-import { FavoriteClubsList } from "../components/FavoriteClubsList";
+import { FavoritesPageWrapper } from "../components/pages/FavoritesPageWrapper";
 ---
 
 <MainLayout>
-  <FavoriteClubsList />
+  <FavoritesPageWrapper client:only="react" />
 </MainLayout>
 

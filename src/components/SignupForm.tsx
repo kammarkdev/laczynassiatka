@@ -6,7 +6,7 @@ import { supabaseClient } from "@/db/supabase.client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from "sonner";
+import { toast, Toaster } from "sonner";
 
 const signupSchema = z
   .object({
@@ -84,9 +84,11 @@ export function SignupForm() {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-6">Zarejestruj się</h1>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <>
+      <Toaster position="top-center" richColors />
+      <div className="w-full max-w-md mx-auto p-6">
+        <h1 className="text-2xl font-bold mb-6">Zarejestruj się</h1>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <Label htmlFor="email">Email</Label>
           <Input
@@ -139,6 +141,7 @@ export function SignupForm() {
         </div>
       </form>
     </div>
+    </>
   );
 }
 

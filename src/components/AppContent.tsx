@@ -1,13 +1,17 @@
 import Header from "./Header";
 import Footer from "./Footer";
-import { HomePage } from "./HomePage";
+import type { ReactNode } from "react";
 
-export function AppContent() {
+interface AppContentProps {
+  children?: ReactNode;
+}
+
+export function AppContent({ children }: AppContentProps) {
   return (
     <>
       <Header />
       <main className="min-h-screen">
-        <HomePage />
+        {children}
       </main>
       <Footer />
     </>

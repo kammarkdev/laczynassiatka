@@ -8,16 +8,23 @@ export const prerender = false;
 
 export async function GET({ url, locals }: APIContext): Promise<Response> {
   try {
+    console.log('[API /me/submissions] Starting request');
+    console.log('[API /me/submissions] locals.supabase:', !!locals.supabase);
+    
     const userId = await requireUserId(locals.supabase);
+    console.log('[API /me/submissions] userId:', userId);
 
     const parsed = listMySubmissionsQuerySchema.safeParse(Object.fromEntries(url.searchParams.entries()));
     if (!parsed.success) {
       return errorResponse("invalid_query", parsed.error.issues[0]?.message ?? "Invalid query.", 400);
     }
+    console.log('[API /me/submissions] Query params:', parsed.data);
 
     const dto = await listMySubmissions(locals.supabase, userId, parsed.data);
+    console.log('[API /me/submissions] Success, returning', dto.submissions?.length, 'submissions');
     return jsonResponse(dto, 200);
   } catch (err) {
+    console.error('[API /me/submissions] Error:', err);
     if (err instanceof Error && err.message === "unauthorized") {
       return errorResponse("unauthorized", "Missing/invalid token.", 401);
     }

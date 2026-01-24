@@ -1,9 +1,9 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
-import { SubmissionForm } from "../components/SubmissionForm";
+import { SubmitRosterPageWrapper } from "../components/pages/SubmitRosterPageWrapper";
 ---
 
 <MainLayout>
-  <SubmissionForm />
+  <SubmitRosterPageWrapper client:only="react" />
 </MainLayout>
 
