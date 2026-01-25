@@ -627,7 +627,9 @@ Authentication is handled by **Supabase Auth** (email/password, etc.). The REST 
 
 ---
 
-### 2.11 AI logs (admin)
+### 2.11 AI logs (admin) - Przygotowane na kolejny etap projektu
+
+> **Uwaga**: Endpointy AI logs są przygotowane pod przyszłą funkcjonalność automatycznego zbierania danych przez AI, która jest planowana na kolejne etapy projektu. W MVP dane będą wpisywane ręcznie przez administratora.
 
 #### 2.11.1 List AI logs
 
@@ -669,22 +671,319 @@ Authentication is handled by **Supabase Auth** (email/password, etc.). The REST 
 
 ---
 
-### 2.12 Admin data management (optional, MVP‑edge)
+### 2.12 Admin data management (CRUD)
 
-If needed for MVP admin UI, a minimal set of admin endpoints can be exposed to create/update core entities. All require admin privileges (`is_admin()` via Supabase JWT claim).
+Panel administracyjny wymaga pełnego CRUD dla wszystkich encji w systemie. Wszystkie endpointy wymagają uprawnień administratora (`is_admin()` via Supabase JWT claim).
 
-Example patterns (not exhaustively specified here):
+#### 2.12.1 Players CRUD
 
-- `POST /admin/players`
-- `PATCH /admin/players/{player_id}`
-- `POST /admin/clubs`
-- `PATCH /admin/clubs/{club_id}`
+##### POST /admin/players
 
-Each would:
+- **Method**: `POST`
+- **Path**: `/admin/players`
+- **Auth**: required (admin)
+- **Request JSON**:
+  ```json
+  {
+    "name": "Jan",
+    "surname": "Kowalski",
+    "birthday": "1995-05-15",
+    "height": 190,
+    "weight": 85,
+    "attack_reach": 340,
+    "block_reach": 320,
+    "country_code": "PL",
+    "position": "outside_hitter",
+    "seasons": [
+      {
+        "season": "2024/2025",
+        "club_id": "uuid",
+        "jersey_number": 10,
+        "is_player_changed_the_club": false,
+        "club_in_season": 1
+      }
+    ]
+  }
+  ```
+- **Response 201 JSON**: Created player with ID
+- **Validation**:
+  - All fields follow `player` table constraints
+  - `seasons` is optional; if provided, creates `players_seasons` entries
+  - `season` format must be `YYYY/YYYY+1`
+- **Error responses**:
+  - `400` — validation error
+  - `403` — not admin
+  - `409` — duplicate entry
 
-- Mirror the table schema.
-- Enforce DB constraints at API layer (e.g. height range, season format).
-- Return 400 on validation errors and 409 on conflict (e.g. duplicate club name in same country if so defined).
+##### GET /admin/players
+
+- **Method**: `GET`
+- **Path**: `/admin/players`
+- **Auth**: required (admin)
+- **Query parameters**: Same as public `GET /players` (page, page_size, filters)
+- **Response 200 JSON**: Same as `GET /players`
+
+##### GET /admin/players/{player_id}
+
+- **Method**: `GET`
+- **Path**: `/admin/players/{player_id}`
+- **Auth**: required (admin)
+- **Response 200 JSON**: Player data with all `seasons` relationships
+  ```json
+  {
+    "id": "uuid",
+    "name": "Jan",
+    "surname": "Kowalski",
+    "birthday": "1995-05-15",
+    "height": 190,
+    "weight": 85,
+    "attack_reach": 340,
+    "block_reach": 320,
+    "country_code": "PL",
+    "position": "outside_hitter",
+    "seasons": [
+      {
+        "season": "2024/2025",
+        "club_id": "uuid",
+        "club_name": "ZAKSA",
+        "jersey_number": 10,
+        "is_player_changed_the_club": false,
+        "club_in_season": 1
+      }
+    ]
+  }
+  ```
+
+##### PATCH /admin/players/{player_id}
+
+- **Method**: `PATCH`
+- **Path**: `/admin/players/{player_id}`
+- **Auth**: required (admin)
+- **Request JSON**: Same as POST (all fields optional except those being updated)
+- **Behavior**: 
+  - Updates basic player data
+  - If `seasons` array provided, replaces ALL player-season relationships (delete old, insert new)
+  - Admin can change club assignments via dropdown by updating `club_id` in seasons array
+- **Response 200 JSON**: Updated player data
+- **Error responses**:
+  - `400` — validation error
+  - `403` — not admin
+  - `404` — player not found
+
+##### DELETE /admin/players/{player_id}
+
+- **Method**: `DELETE`
+- **Path**: `/admin/players/{player_id}`
+- **Auth**: required (admin)
+- **Behavior**: Cascades to `players_seasons`
+- **Response 204**: No content
+- **Error responses**:
+  - `403` — not admin
+  - `404` — player not found
+
+#### 2.12.2 Coaches CRUD
+
+##### POST /admin/coaches
+
+- **Method**: `POST`
+- **Path**: `/admin/coaches`
+- **Auth**: required (admin)
+- **Request JSON**:
+  ```json
+  {
+    "name": "Nikola",
+    "surname": "Grbić",
+    "country_code": "RS",
+    "birthday": "1973-09-06",
+    "player_id": "uuid_or_null",
+    "seasons": [
+      {
+        "season": "2024/2025",
+        "club_id": "uuid",
+        "role": 1,
+        "club_in_season": 1
+      }
+    ]
+  }
+  ```
+- **Response 201 JSON**: Created coach with ID
+- **Validation**: Similar to players
+- **Error responses**: Same as players
+
+##### GET /admin/coaches
+
+- **Method**: `GET`
+- **Path**: `/admin/coaches`
+- **Auth**: required (admin)
+- **Response 200 JSON**: List of coaches
+
+##### GET /admin/coaches/{coach_id}
+
+- **Method**: `GET`
+- **Path**: `/admin/coaches/{coach_id}`
+- **Auth**: required (admin)
+- **Response 200 JSON**: Coach data with all `seasons` relationships
+
+##### PATCH /admin/coaches/{coach_id}
+
+- **Method**: `PATCH`
+- **Path**: `/admin/coaches/{coach_id}`
+- **Auth**: required (admin)
+- **Request JSON**: Same as POST
+- **Behavior**: Updates coach data and replaces seasons relationships if provided
+- **Response 200 JSON**: Updated coach data
+
+##### DELETE /admin/coaches/{coach_id}
+
+- **Method**: `DELETE`
+- **Path**: `/admin/coaches/{coach_id}`
+- **Auth**: required (admin)
+- **Response 204**: No content
+
+#### 2.12.3 Clubs CRUD
+
+##### POST /admin/clubs
+
+- **Method**: `POST`
+- **Path**: `/admin/clubs`
+- **Auth**: required (admin)
+- **Request JSON**:
+  ```json
+  {
+    "name": "ZAKSA Kędzierzyn-Koźle",
+    "country_code": "PL",
+    "city": "Kędzierzyn-Koźle",
+    "logo_url": "https://...",
+    "founded_year": 1994
+  }
+  ```
+- **Response 201 JSON**: Created club with ID
+- **Validation**: All fields follow `clubs` table constraints
+- **Error responses**:
+  - `400` — validation error
+  - `403` — not admin
+
+##### GET /admin/clubs
+
+- **Method**: `GET`
+- **Path**: `/admin/clubs`
+- **Auth**: required (admin)
+- **Response 200 JSON**: List of clubs
+
+##### GET /admin/clubs/{club_id}
+
+- **Method**: `GET`
+- **Path**: `/admin/clubs/{club_id}`
+- **Auth**: required (admin)
+- **Response 200 JSON**: Club data
+
+##### PATCH /admin/clubs/{club_id}
+
+- **Method**: `PATCH`
+- **Path**: `/admin/clubs/{club_id}`
+- **Auth**: required (admin)
+- **Request JSON**: Same as POST (fields optional)
+- **Response 200 JSON**: Updated club data
+
+##### DELETE /admin/clubs/{club_id}
+
+- **Method**: `DELETE`
+- **Path**: `/admin/clubs/{club_id}`
+- **Auth**: required (admin)
+- **Behavior**: Will fail if club has relationships (players_seasons, coaches_seasons, seasons_leagues)
+- **Response 204**: No content
+- **Error responses**:
+  - `400` — club has relationships
+  - `403` — not admin
+  - `404` — club not found
+
+#### 2.12.4 Leagues CRUD
+
+##### POST /admin/leagues
+
+- **Method**: `POST`
+- **Path**: `/admin/leagues`
+- **Auth**: required (admin)
+- **Request JSON**:
+  ```json
+  {
+    "name": "PlusLiga",
+    "country_code": "PL"
+  }
+  ```
+- **Response 201 JSON**: Created league with ID
+
+##### GET /admin/leagues
+
+- **Method**: `GET`
+- **Path**: `/admin/leagues`
+- **Auth**: required (admin)
+- **Response 200 JSON**: List of leagues
+
+##### GET /admin/leagues/{league_id}
+
+- **Method**: `GET`
+- **Path**: `/admin/leagues/{league_id}`
+- **Auth**: required (admin)
+- **Response 200 JSON**: League data
+
+##### PATCH /admin/leagues/{league_id}
+
+- **Method**: `PATCH`
+- **Path**: `/admin/leagues/{league_id}`
+- **Auth**: required (admin)
+- **Request JSON**: Same as POST
+- **Response 200 JSON**: Updated league data
+
+##### DELETE /admin/leagues/{league_id}
+
+- **Method**: `DELETE`
+- **Path**: `/admin/leagues/{league_id}`
+- **Auth**: required (admin)
+- **Response 204**: No content
+
+#### 2.12.5 Seasons-Leagues Management (Club-League-Season relationships)
+
+##### POST /admin/seasons-leagues
+
+- **Method**: `POST`
+- **Path**: `/admin/seasons-leagues`
+- **Auth**: required (admin)
+- **Request JSON**:
+  ```json
+  {
+    "club_id": "uuid",
+    "league_id": "uuid",
+    "season": "2024/2025"
+  }
+  ```
+- **Response 201 JSON**: Created relationship
+- **Validation**: 
+  - Club cannot be in two leagues in the same season
+  - Season format `YYYY/YYYY+1`
+- **Error responses**:
+  - `400` — validation error
+  - `403` — not admin
+  - `409` — club already in another league for this season
+
+##### GET /admin/seasons-leagues
+
+- **Method**: `GET`
+- **Path**: `/admin/seasons-leagues`
+- **Auth**: required (admin)
+- **Query parameters**:
+  - `club_id` (optional)
+  - `league_id` (optional)
+  - `season` (optional)
+  - `page`, `page_size`
+- **Response 200 JSON**: List of relationships with club and league details
+
+##### DELETE /admin/seasons-leagues/{club_id}/{league_id}/{season}
+
+- **Method**: `DELETE`
+- **Path**: `/admin/seasons-leagues/{club_id}/{league_id}/{season}`
+- **Auth**: required (admin)
+- **Response 204**: No content
 
 ---
 
@@ -718,8 +1017,9 @@ Each would:
   - Additional access:
     - `GET /admin/submissions`
     - `PATCH /admin/submissions/{id}`
-    - `GET /admin/ai/logs`, `GET /admin/ai/logs/{id}`
-    - Optional `/admin/*` CRUD for players/coaches/clubs/leagues if implemented.
+    - `GET /admin/ai/logs`, `GET /admin/ai/logs/{id}` (prepared for future AI integration)
+    - Full CRUD: `GET/POST/PATCH/DELETE /admin/players`, `/admin/coaches`, `/admin/clubs`, `/admin/leagues`
+    - `GET/POST/DELETE /admin/seasons-leagues`
 
 ### 3.3 Rate limiting & abuse protection
 
@@ -855,20 +1155,19 @@ Each would:
   - Change `status`.
   - Set `reviewed_at`, `reviewed_by`, `rejection_reason`.
 
-**US‑015 (AI logs monitoring)**:
+**US‑015 (admin data management - CRUD)**:
 
 - Implemented via:
-  - `GET /admin/ai/logs`
-  - `GET /admin/ai/logs/{id}`
-- AI jobs write into `ai_logs`; these endpoints allow filtering/searching.
+  - Players: `GET /admin/players`, `POST /admin/players`, `GET /admin/players/{id}`, `PATCH /admin/players/{id}`, `DELETE /admin/players/{id}`
+  - Coaches: `GET /admin/coaches`, `POST /admin/coaches`, `GET /admin/coaches/{id}`, `PATCH /admin/coaches/{id}`, `DELETE /admin/coaches/{id}`
+  - Clubs: `GET /admin/clubs`, `POST /admin/clubs`, `GET /admin/clubs/{id}`, `PATCH /admin/clubs/{id}`, `DELETE /admin/clubs/{id}`
+  - Leagues: `GET /admin/leagues`, `POST /admin/leagues`, `GET /admin/leagues/{id}`, `PATCH /admin/leagues/{id}`, `DELETE /admin/leagues/{id}`
+  - Seasons-Leagues: `GET /admin/seasons-leagues`, `POST /admin/seasons-leagues`, `DELETE /admin/seasons-leagues/{club_id}/{league_id}/{season}`
+- Admin can manage all entities with full CRUD operations.
+- Player and coach forms include `seasons` array for managing club assignments via dropdown.
+- All operations respect DB validations and constraints.
 
-**US‑016 (manual data editing)**:
-
-- Optional; if implemented, admin CRUD endpoints under `/admin/*` will:
-  - Respect all DB validations.
-  - Log changes into `ai_logs` or a dedicated audit log.
-
-**US‑017 / US‑018 (error handling)**:
+**US‑016 / US‑017 (error handling)**:
 
 - API endpoints:
   - Return 404 for unknown resources, 500 for unhandled server errors, with structured error payloads:

@@ -17,6 +17,7 @@ Ten dokument zawiera szczegółowe plany wdrożenia dla wszystkich endpointów R
 9. [Favorite Clubs Endpoints](#9-favorite-clubs-endpoints)
 10. [User Submissions Endpoints](#10-user-submissions-endpoints)
 11. [AI Logs Endpoints](#11-ai-logs-endpoints)
+12. [Admin Data Management Endpoints (CRUD)](#12-admin-data-management-endpoints-crud)
 
 ---
 
@@ -1420,7 +1421,9 @@ lub
 
 ---
 
-# 11. AI Logs Endpoints
+# 11. AI Logs Endpoints - Przygotowane na kolejny etap projektu
+
+> **Uwaga**: Endpointy AI logs są przygotowane pod przyszłą funkcjonalność automatycznego zbierania danych przez AI, która jest planowana na kolejne etapy projektu. W MVP dane będą wpisywane ręcznie przez administratora.
 
 ## 11.1 GET /api/v1/admin/ai/logs
 
@@ -1524,6 +1527,966 @@ Zwraca szczegóły pojedynczego logu AI.
 
 ---
 
+# 12. Admin Data Management Endpoints (CRUD)
+
+Panel administracyjny wymaga pełnego CRUD dla wszystkich encji w systemie. Wszystkie endpointy wymagają uprawnień administratora.
+
+## 12.1 Players CRUD
+
+### 12.1.1 POST /admin/players
+
+#### Przegląd
+
+Tworzy nowego zawodnika z opcjonalnymi powiązaniami sezon-klub.
+
+- **Metoda**: `POST`
+- **Ścieżka**: `/admin/players`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły żądania
+
+**Request Body**: `CreatePlayerCommand`
+
+```json
+{
+  "name": "Jan",
+  "surname": "Kowalski",
+  "birthday": "1995-05-15",
+  "height": 190,
+  "weight": 85,
+  "attack_reach": 340,
+  "block_reach": 320,
+  "country_code": "PL",
+  "position": "outside_hitter",
+  "seasons": [
+    {
+      "season": "2024/2025",
+      "club_id": "uuid",
+      "jersey_number": 10,
+      "is_player_changed_the_club": false,
+      "club_in_season": 1
+    }
+  ]
+}
+```
+
+**Walidacja**:
+
+- Wszystkie pola zgodnie z constraints tabeli `player`
+- `seasons`: opcjonalne, jeśli podane tworzy wpisy w `players_seasons`
+- `season`: format `YYYY/YYYY+1`
+- `club_id`: musi istnieć w tabeli `clubs`
+
+#### Wykorzystywane typy
+
+- `CreatePlayerCommand`, `CreatePlayerResponseDto`
+- `PlayerSeasonInput`
+
+#### Szczegóły odpowiedzi
+
+**201 Created**: `CreatePlayerResponseDto` z ID nowego zawodnika
+
+**400 Bad Request**: błędy walidacji
+
+```json
+{ "error": "validation_error", "message": "Height must be between 0 and 400." }
+```
+
+**403 Forbidden**: brak uprawnień admin
+
+**409 Conflict**: duplikat wpisu w `players_seasons`
+
+#### Przepływ danych
+
+1. **Routing**: `src/pages/api/v1/admin/players.ts`
+2. **Autentykacja**: weryfikacja JWT
+3. **Autoryzacja**: sprawdź `isAdmin()` → 403 jeśli nie
+4. **Walidacja Zod**: waliduj `CreatePlayerCommand`
+5. **Serwis**: `src/lib/services/admin/players-admin.service.ts`
+   - `createPlayer(supabase, command, adminUserId)` → `CreatePlayerResponseDto`
+   - Transaction:
+     - Insert into `player`
+     - Jeśli `seasons` podane: insert into `players_seasons`
+   - Zwróć DTO z ID
+
+#### Bezpieczeństwo
+
+- RLS: admin ma pełne uprawnienia (service role lub admin policies)
+- Weryfikacja admin: obowiązkowa
+- Walidacja: wszystkie pola zgodnie z DB constraints
+
+#### Obsługa błędów
+
+- 400: błędy walidacji
+- 403: brak uprawnień
+- 409: duplikat w `players_seasons`
+- 500: błąd Supabase
+
+#### Kroki implementacji
+
+1. Utwórz serwis `src/lib/services/admin/players-admin.service.ts`
+2. Implementuj funkcję `createPlayer` z transaction
+3. Obsłuż POST method w endpoint `admin/players.ts`
+4. Obsługa błędów
+
+---
+
+### 12.1.2 GET /admin/players
+
+#### Przegląd
+
+Zwraca paginowaną listę zawodników (dla admina, identyczna z public endpoint).
+
+- **Metoda**: `GET`
+- **Ścieżka**: `/admin/players`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły żądania
+
+**Query parameters**: Same as public `GET /players`
+
+#### Szczegóły odpowiedzi
+
+**200 OK**: `ListPlayersResponseDto` (same as public endpoint)
+
+#### Przepływ danych
+
+1. **Routing**: `src/pages/api/v1/admin/players.ts`
+2. **Autoryzacja**: sprawdź `isAdmin()`
+3. **Serwis**: reuse `listPlayers` from `players.service.ts`
+
+#### Kroki implementacji
+
+1. Obsłuż GET method w `admin/players.ts`
+2. Reuse existing service
+3. Weryfikacja admin
+
+---
+
+### 12.1.3 GET /admin/players/{player_id}
+
+#### Przegląd
+
+Zwraca szczegóły zawodnika wraz ze wszystkimi powiązaniami sezon-klub (dla formularza edycji).
+
+- **Metoda**: `GET`
+- **Ścieżka**: `/admin/players/{player_id}`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły odpowiedzi
+
+**200 OK**: `AdminPlayerDetailDto` (with seasons array)
+
+```json
+{
+  "id": "uuid",
+  "name": "Jan",
+  "surname": "Kowalski",
+  "birthday": "1995-05-15",
+  "height": 190,
+  "weight": 85,
+  "attack_reach": 340,
+  "block_reach": 320,
+  "country_code": "PL",
+  "position": "outside_hitter",
+  "seasons": [
+    {
+      "season": "2024/2025",
+      "club_id": "uuid",
+      "club_name": "ZAKSA",
+      "jersey_number": 10,
+      "is_player_changed_the_club": false,
+      "club_in_season": 1
+    }
+  ]
+}
+```
+
+**404 Not Found**: zawodnik nie istnieje
+
+#### Przepływ danych
+
+1. **Routing**: `src/pages/api/v1/admin/players/[player_id].ts`
+2. **Autoryzacja**: sprawdź `isAdmin()`
+3. **Serwis**: `getPlayerDetailWithSeasons(supabase, playerId)`
+   - Query: join `player` + `players_seasons` + `clubs`
+   - Mapowanie do `AdminPlayerDetailDto`
+
+#### Kroki implementacji
+
+1. Dodaj funkcję do `players-admin.service.ts`
+2. Implementuj join z `players_seasons` i `clubs`
+3. Obsłuż GET method w endpoint `admin/players/[player_id].ts`
+4. Obsługa 404
+
+---
+
+### 12.1.4 PATCH /admin/players/{player_id}
+
+#### Przegląd
+
+Aktualizuje dane zawodnika, w tym powiązania sezon-klub.
+
+- **Metoda**: `PATCH`
+- **Ścieżka**: `/admin/players/{player_id}`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły żądania
+
+**Request Body**: `UpdatePlayerCommand`
+
+```json
+{
+  "name": "Jan",
+  "surname": "Kowalski",
+  "seasons": [
+    {
+      "season": "2024/2025",
+      "club_id": "uuid-new-club",
+      "jersey_number": 11,
+      "is_player_changed_the_club": false,
+      "club_in_season": 1
+    }
+  ]
+}
+```
+
+**Walidacja**: Wszystkie pola opcjonalne (tylko te, które się zmieniają)
+
+#### Szczegóły odpowiedzi
+
+**200 OK**: `AdminPlayerDetailDto` (zaktualizowane dane)
+
+**400 Bad Request**: błędy walidacji
+
+**403 Forbidden**: brak uprawnień
+
+**404 Not Found**: zawodnik nie istnieje
+
+#### Przepływ danych
+
+1. **Routing**: `src/pages/api/v1/admin/players/[player_id].ts`
+2. **Autoryzacja**: sprawdź `isAdmin()`
+3. **Walidacja Zod**: waliduj `UpdatePlayerCommand`
+4. **Serwis**: `updatePlayer(supabase, playerId, command, adminUserId)`
+   - Transaction:
+     - Update `player` (jeśli basic fields podane)
+     - Jeśli `seasons` podane: 
+       - Delete wszystkie istniejące `players_seasons` dla zawodnika
+       - Insert nowe `players_seasons` z command.seasons
+   - Zwróć zaktualizowane dane
+
+#### Bezpieczeństwo
+
+- RLS: admin policies
+- Transaction: zapewnienie atomicity operacji
+
+#### Obsługa błędów
+
+- 400: błędy walidacji
+- 403: brak uprawnień
+- 404: zawodnik nie istnieje
+- 500: błąd transaction
+
+#### Kroki implementacji
+
+1. Dodaj funkcję `updatePlayer` do serwisu
+2. Implementuj transaction (update + delete + insert)
+3. Obsłuż PATCH method w endpoint
+4. Obsługa błędów
+
+---
+
+### 12.1.5 DELETE /admin/players/{player_id}
+
+#### Przegląd
+
+Usuwa zawodnika (kaskadowo usuwa `players_seasons`).
+
+- **Metoda**: `DELETE`
+- **Ścieżka**: `/admin/players/{player_id}`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły odpowiedzi
+
+**204 No Content**: sukces
+
+**403 Forbidden**: brak uprawnień
+
+**404 Not Found**: zawodnik nie istnieje
+
+#### Przepływ danych
+
+1. **Routing**: `src/pages/api/v1/admin/players/[player_id].ts`
+2. **Autoryzacja**: sprawdź `isAdmin()`
+3. **Serwis**: `deletePlayer(supabase, playerId)`
+   - Delete from `player` (cascade do `players_seasons`)
+   - Zwróć 204
+
+#### Kroki implementacji
+
+1. Dodaj funkcję `deletePlayer` do serwisu
+2. Obsłuż DELETE method w endpoint
+3. Obsługa 204/404/403
+
+---
+
+## 12.2 Coaches CRUD
+
+### 12.2.1 POST /admin/coaches
+
+#### Przegląd
+
+Tworzy nowego trenera z opcjonalnymi powiązaniami sezon-klub-rola.
+
+- **Metoda**: `POST`
+- **Ścieżka**: `/admin/coaches`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły żądania
+
+**Request Body**: `CreateCoachCommand`
+
+```json
+{
+  "name": "Nikola",
+  "surname": "Grbić",
+  "country_code": "RS",
+  "birthday": "1973-09-06",
+  "player_id": null,
+  "seasons": [
+    {
+      "season": "2024/2025",
+      "club_id": "uuid",
+      "role": 1,
+      "club_in_season": 1
+    }
+  ]
+}
+```
+
+**Walidacja**:
+
+- Pola zgodnie z constraints tabeli `coach`
+- `seasons`: opcjonalne
+- `role`: 1-8 (foreign key do `coach_roles`)
+
+#### Szczegóły odpowiedzi
+
+**201 Created**: `CreateCoachResponseDto`
+
+**400 Bad Request**: błędy walidacji
+
+**403 Forbidden**: brak uprawnień
+
+#### Przepływ danych
+
+Analogiczny do `POST /admin/players`, z transaction dla `coach` + `coaches_seasons`.
+
+#### Kroki implementacji
+
+1. Utwórz serwis `coaches-admin.service.ts`
+2. Implementuj `createCoach` z transaction
+3. Utwórz endpoint POST w `admin/coaches.ts`
+
+---
+
+### 12.2.2 GET /admin/coaches
+
+#### Przegląd
+
+Zwraca paginowaną listę trenerów.
+
+- **Metoda**: `GET`
+- **Ścieżka**: `/admin/coaches`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły odpowiedzi
+
+**200 OK**: `ListCoachesResponseDto`
+
+#### Kroki implementacji
+
+1. Reuse `listCoaches` from `coaches.service.ts`
+2. Weryfikacja admin
+
+---
+
+### 12.2.3 GET /admin/coaches/{coach_id}
+
+#### Przegląd
+
+Zwraca szczegóły trenera z powiązaniami sezon-klub-rola.
+
+- **Metoda**: `GET`
+- **Ścieżka**: `/admin/coaches/{coach_id}`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły odpowiedzi
+
+**200 OK**: `AdminCoachDetailDto` (with seasons array including role details)
+
+```json
+{
+  "id": "uuid",
+  "name": "Nikola",
+  "surname": "Grbić",
+  "country_code": "RS",
+  "birthday": "1973-09-06",
+  "player_id": null,
+  "seasons": [
+    {
+      "season": "2024/2025",
+      "club_id": "uuid",
+      "club_name": "Perugia",
+      "role": 1,
+      "role_name_pl": "Główny trener",
+      "club_in_season": 1
+    }
+  ]
+}
+```
+
+#### Kroki implementacji
+
+1. Dodaj `getCoachDetailWithSeasons` do serwisu
+2. Implementuj join z `coaches_seasons`, `clubs`, `coach_roles`
+3. Utwórz endpoint
+
+---
+
+### 12.2.4 PATCH /admin/coaches/{coach_id}
+
+#### Przegląd
+
+Aktualizuje dane trenera, w tym powiązania sezon-klub-rola.
+
+- **Metoda**: `PATCH`
+- **Ścieżka**: `/admin/coaches/{coach_id}`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły żądania
+
+**Request Body**: `UpdateCoachCommand` (wszystkie pola opcjonalne)
+
+#### Szczegóły odpowiedzi
+
+**200 OK**: `AdminCoachDetailDto`
+
+**400 Bad Request**: błędy walidacji
+
+**403 Forbidden**: brak uprawnień
+
+**404 Not Found**: trener nie istnieje
+
+#### Przepływ danych
+
+Analogiczny do `PATCH /admin/players`, z transaction dla `coach` + `coaches_seasons`.
+
+#### Kroki implementacji
+
+1. Dodaj `updateCoach` do serwisu
+2. Implementuj transaction (update + delete + insert)
+3. Utwórz endpoint PATCH
+
+---
+
+### 12.2.5 DELETE /admin/coaches/{coach_id}
+
+#### Przegląd
+
+Usuwa trenera (kaskadowo usuwa `coaches_seasons`).
+
+- **Metoda**: `DELETE`
+- **Ścieżka**: `/admin/coaches/{coach_id}`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły odpowiedzi
+
+**204 No Content**: sukces
+
+**403 Forbidden**: brak uprawnień
+
+**404 Not Found**: trener nie istnieje
+
+#### Kroki implementacji
+
+1. Dodaj `deleteCoach` do serwisu
+2. Utwórz endpoint DELETE
+3. Obsługa 204/404/403
+
+---
+
+## 12.3 Clubs CRUD
+
+### 12.3.1 POST /admin/clubs
+
+#### Przegląd
+
+Tworzy nowy klub.
+
+- **Metoda**: `POST`
+- **Ścieżka**: `/admin/clubs`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły żądania
+
+**Request Body**: `CreateClubCommand`
+
+```json
+{
+  "name": "ZAKSA Kędzierzyn-Koźle",
+  "country_code": "PL",
+  "city": "Kędzierzyn-Koźle",
+  "logo_url": "https://...",
+  "founded_year": 1994
+}
+```
+
+**Walidacja**:
+
+- `name`: wymagane, max 200 znaków
+- `country_code`: wymagane, 2 litery
+- `city`: opcjonalne, max 100 znaków
+- `logo_url`: opcjonalne, poprawny URL
+- `founded_year`: opcjonalne, >= 1800 i <= current year
+
+#### Szczegóły odpowiedzi
+
+**201 Created**: `CreateClubResponseDto`
+
+**400 Bad Request**: błędy walidacji
+
+**403 Forbidden**: brak uprawnień
+
+#### Przepływ danych
+
+1. **Routing**: `src/pages/api/v1/admin/clubs.ts`
+2. **Autoryzacja**: sprawdź `isAdmin()`
+3. **Walidacja Zod**: waliduj `CreateClubCommand`
+4. **Serwis**: `src/lib/services/admin/clubs-admin.service.ts`
+   - `createClub(supabase, command)` → `CreateClubResponseDto`
+   - Insert into `clubs`
+
+#### Kroki implementacji
+
+1. Utwórz serwis `clubs-admin.service.ts`
+2. Implementuj `createClub`
+3. Utwórz endpoint POST
+4. Walidacja URL dla `logo_url`
+
+---
+
+### 12.3.2 GET /admin/clubs
+
+#### Przegląd
+
+Zwraca paginowaną listę klubów.
+
+- **Metoda**: `GET`
+- **Ścieżka**: `/admin/clubs`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły odpowiedzi
+
+**200 OK**: `ListClubsResponseDto`
+
+#### Kroki implementacji
+
+1. Reuse `listClubs` from `clubs.service.ts`
+2. Weryfikacja admin
+
+---
+
+### 12.3.3 GET /admin/clubs/{club_id}
+
+#### Przegląd
+
+Zwraca szczegóły klubu.
+
+- **Metoda**: `GET`
+- **Ścieżka**: `/admin/clubs/{club_id}`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły odpowiedzi
+
+**200 OK**: `GetClubResponseDto`
+
+**404 Not Found**: klub nie istnieje
+
+#### Kroki implementacji
+
+1. Reuse `getClubById` from `clubs.service.ts`
+2. Weryfikacja admin
+
+---
+
+### 12.3.4 PATCH /admin/clubs/{club_id}
+
+#### Przegląd
+
+Aktualizuje dane klubu.
+
+- **Metoda**: `PATCH`
+- **Ścieżka**: `/admin/clubs/{club_id}`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły żądania
+
+**Request Body**: `UpdateClubCommand` (wszystkie pola opcjonalne)
+
+#### Szczegóły odpowiedzi
+
+**200 OK**: `UpdateClubResponseDto`
+
+**400 Bad Request**: błędy walidacji
+
+**403 Forbidden**: brak uprawnień
+
+**404 Not Found**: klub nie istnieje
+
+#### Przepływ danych
+
+1. **Routing**: `src/pages/api/v1/admin/clubs/[club_id].ts`
+2. **Autoryzacja**: sprawdź `isAdmin()`
+3. **Serwis**: `updateClub(supabase, clubId, command)`
+   - Update `clubs` where `id = clubId`
+
+#### Kroki implementacji
+
+1. Dodaj `updateClub` do serwisu
+2. Utwórz endpoint PATCH
+3. Obsługa błędów
+
+---
+
+### 12.3.5 DELETE /admin/clubs/{club_id}
+
+#### Przegląd
+
+Usuwa klub.
+
+- **Metoda**: `DELETE`
+- **Ścieżka**: `/admin/clubs/{club_id}`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły odpowiedzi
+
+**204 No Content**: sukces
+
+**400 Bad Request**: klub ma powiązania (nie można usunąć)
+
+```json
+{ "error": "constraint_violation", "message": "Cannot delete club with existing relationships." }
+```
+
+**403 Forbidden**: brak uprawnień
+
+**404 Not Found**: klub nie istnieje
+
+#### Przepływ danych
+
+1. **Routing**: `src/pages/api/v1/admin/clubs/[club_id].ts`
+2. **Autoryzacja**: sprawdź `isAdmin()`
+3. **Serwis**: `deleteClub(supabase, clubId)`
+   - Sprawdź czy klub ma powiązania (players_seasons, coaches_seasons, seasons_leagues)
+   - Jeśli ma → 400
+   - Delete from `clubs`
+
+#### Kroki implementacji
+
+1. Dodaj `deleteClub` do serwisu
+2. Sprawdź powiązania przed usunięciem
+3. Utwórz endpoint DELETE
+4. Obsługa 400/404
+
+---
+
+## 12.4 Leagues CRUD
+
+### 12.4.1 POST /admin/leagues
+
+#### Przegląd
+
+Tworzy nową ligę.
+
+- **Metoda**: `POST`
+- **Ścieżka**: `/admin/leagues`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły żądania
+
+**Request Body**: `CreateLeagueCommand`
+
+```json
+{
+  "name": "PlusLiga",
+  "country_code": "PL"
+}
+```
+
+#### Szczegóły odpowiedzi
+
+**201 Created**: `CreateLeagueResponseDto`
+
+**400 Bad Request**: błędy walidacji
+
+**403 Forbidden**: brak uprawnień
+
+#### Przepływ danych
+
+1. **Routing**: `src/pages/api/v1/admin/leagues.ts`
+2. **Autoryzacja**: sprawdź `isAdmin()`
+3. **Serwis**: `src/lib/services/admin/leagues-admin.service.ts`
+   - `createLeague(supabase, command)` → `CreateLeagueResponseDto`
+   - Insert into `leagues`
+
+#### Kroki implementacji
+
+1. Utwórz serwis `leagues-admin.service.ts`
+2. Implementuj `createLeague`
+3. Utwórz endpoint POST
+
+---
+
+### 12.4.2 GET /admin/leagues
+
+#### Przegląd
+
+Zwraca listę lig.
+
+- **Metoda**: `GET`
+- **Ścieżka**: `/admin/leagues`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Kroki implementacji
+
+1. Reuse `listLeagues` from `leagues.service.ts`
+2. Weryfikacja admin
+
+---
+
+### 12.4.3 GET /admin/leagues/{league_id}
+
+#### Przegląd
+
+Zwraca szczegóły ligi.
+
+- **Metoda**: `GET`
+- **Ścieżka**: `/admin/leagues/{league_id}`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Kroki implementacji
+
+1. Reuse `getLeagueById`
+2. Weryfikacja admin
+
+---
+
+### 12.4.4 PATCH /admin/leagues/{league_id}
+
+#### Przegląd
+
+Aktualizuje dane ligi.
+
+- **Metoda**: `PATCH`
+- **Ścieżka**: `/admin/leagues/{league_id}`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły żądania
+
+**Request Body**: `UpdateLeagueCommand`
+
+#### Przepływ danych
+
+1. **Serwis**: `updateLeague(supabase, leagueId, command)`
+   - Update `leagues` where `id = leagueId`
+
+#### Kroki implementacji
+
+1. Dodaj `updateLeague` do serwisu
+2. Utwórz endpoint PATCH
+
+---
+
+### 12.4.5 DELETE /admin/leagues/{league_id}
+
+#### Przegląd
+
+Usuwa ligę.
+
+- **Metoda**: `DELETE`
+- **Ścieżka**: `/admin/leagues/{league_id}`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły odpowiedzi
+
+**204 No Content**: sukces
+
+**400 Bad Request**: liga ma powiązania
+
+#### Przepływ danych
+
+1. **Serwis**: `deleteLeague(supabase, leagueId)`
+   - Sprawdź czy liga ma powiązania (`seasons_leagues`)
+   - Jeśli ma → 400
+   - Delete from `leagues`
+
+#### Kroki implementacji
+
+1. Dodaj `deleteLeague` do serwisu
+2. Sprawdź powiązania
+3. Utwórz endpoint DELETE
+
+---
+
+## 12.5 Seasons-Leagues Management
+
+### 12.5.1 POST /admin/seasons-leagues
+
+#### Przegląd
+
+Tworzy powiązanie klub-liga-sezon.
+
+- **Metoda**: `POST`
+- **Ścieżka**: `/admin/seasons-leagues`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły żądania
+
+**Request Body**: `CreateSeasonLeagueCommand`
+
+```json
+{
+  "club_id": "uuid",
+  "league_id": "uuid",
+  "season": "2024/2025"
+}
+```
+
+**Walidacja**:
+
+- Klub nie może być w dwóch ligach w tym samym sezonie → 409
+- Format sezonu `YYYY/YYYY+1`
+- `club_id` i `league_id` muszą istnieć
+
+#### Szczegóły odpowiedzi
+
+**201 Created**: `CreateSeasonLeagueResponseDto`
+
+**400 Bad Request**: błędy walidacji
+
+**403 Forbidden**: brak uprawnień
+
+**409 Conflict**: klub już w innej lidze w tym sezonie
+
+#### Przepływ danych
+
+1. **Routing**: `src/pages/api/v1/admin/seasons-leagues.ts`
+2. **Autoryzacja**: sprawdź `isAdmin()`
+3. **Walidacja Zod**: waliduj command
+4. **Serwis**: `src/lib/services/admin/seasons-leagues-admin.service.ts`
+   - `createSeasonLeague(supabase, command)`
+   - Sprawdź czy klub nie jest już w innej lidze w tym sezonie
+   - Insert into `seasons_leagues`
+
+#### Kroki implementacji
+
+1. Utwórz serwis `seasons-leagues-admin.service.ts`
+2. Implementuj sprawdzenie konfliktu
+3. Utwórz endpoint POST
+4. Obsługa 409
+
+---
+
+### 12.5.2 GET /admin/seasons-leagues
+
+#### Przegląd
+
+Zwraca listę powiązań klub-liga-sezon z możliwością filtrowania.
+
+- **Metoda**: `GET`
+- **Ścieżka**: `/admin/seasons-leagues`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły żądania
+
+**Query parameters**:
+
+- `club_id` (optional, uuid)
+- `league_id` (optional, uuid)
+- `season` (optional, YYYY/YYYY+1)
+- `page`, `page_size`
+
+#### Szczegóły odpowiedzi
+
+**200 OK**: `ListSeasonsLeaguesResponseDto` (with club and league details)
+
+```json
+{
+  "data": [
+    {
+      "club_id": "uuid",
+      "club_name": "ZAKSA",
+      "league_id": "uuid",
+      "league_name": "PlusLiga",
+      "season": "2024/2025"
+    }
+  ],
+  "pagination": { "page": 1, "page_size": 20, "total": 50 }
+}
+```
+
+#### Przepływ danych
+
+1. **Routing**: `src/pages/api/v1/admin/seasons-leagues.ts`
+2. **Autoryzacja**: sprawdź `isAdmin()`
+3. **Serwis**: `listSeasonsLeagues(supabase, params)`
+   - Query: `seasons_leagues` + join `clubs`, `leagues`
+   - Filtrowanie według parametrów
+   - Paginacja
+
+#### Kroki implementacji
+
+1. Dodaj `listSeasonsLeagues` do serwisu
+2. Implementuj join z `clubs` i `leagues`
+3. Obsłuż GET method w endpoint
+
+---
+
+### 12.5.3 DELETE /admin/seasons-leagues/{club_id}/{league_id}/{season}
+
+#### Przegląd
+
+Usuwa powiązanie klub-liga-sezon.
+
+- **Metoda**: `DELETE`
+- **Ścieżka**: `/admin/seasons-leagues/{club_id}/{league_id}/{season}`
+- **Dostęp**: wymagana autentykacja + rola admin
+
+#### Szczegóły odpowiedzi
+
+**204 No Content**: sukces
+
+**403 Forbidden**: brak uprawnień
+
+**404 Not Found**: powiązanie nie istnieje
+
+#### Przepływ danych
+
+1. **Routing**: `src/pages/api/v1/admin/seasons-leagues/[club_id]/[league_id]/[season].ts`
+2. **Autoryzacja**: sprawdź `isAdmin()`
+3. **Serwis**: `deleteSeasonLeague(supabase, clubId, leagueId, season)`
+   - Delete from `seasons_leagues` where all three keys match
+
+#### Kroki implementacji
+
+1. Dodaj `deleteSeasonLeague` do serwisu
+2. Utwórz endpoint DELETE
+3. Obsługa 204/404
+
+---
+
 # Podsumowanie - Wspólne wzorce implementacji
 
 ## Struktura plików
@@ -1568,9 +2531,26 @@ src/
           submissions/
             [submission_id].ts       # PATCH /admin/submissions/{id}
           ai/
-            logs.ts                  # GET /admin/ai/logs
+            logs.ts                  # GET /admin/ai/logs (prepared for future)
             logs/
-              [log_id].ts            # GET /admin/ai/logs/{id}
+              [log_id].ts            # GET /admin/ai/logs/{id} (prepared for future)
+          players.ts                 # GET, POST /admin/players
+          players/
+            [player_id].ts           # GET, PATCH, DELETE /admin/players/{id}
+          coaches.ts                 # GET, POST /admin/coaches
+          coaches/
+            [coach_id].ts            # GET, PATCH, DELETE /admin/coaches/{id}
+          clubs.ts                   # GET, POST /admin/clubs
+          clubs/
+            [club_id].ts             # GET, PATCH, DELETE /admin/clubs/{id}
+          leagues.ts                 # GET, POST /admin/leagues
+          leagues/
+            [league_id].ts           # GET, PATCH, DELETE /admin/leagues/{id}
+          seasons-leagues.ts         # GET, POST /admin/seasons-leagues
+          seasons-leagues/
+            [club_id]/
+              [league_id]/
+                [season].ts          # DELETE /admin/seasons-leagues/{club_id}/{league_id}/{season}
   lib/
     services/
       players.service.ts
@@ -1583,6 +2563,12 @@ src/
       favorite-clubs.service.ts
       submissions.service.ts
       ai-logs.service.ts
+      admin/
+        players-admin.service.ts
+        coaches-admin.service.ts
+        clubs-admin.service.ts
+        leagues-admin.service.ts
+        seasons-leagues-admin.service.ts
     utils/
       auth.ts                        # Helper do weryfikacji JWT i isAdmin
       validation.ts                  # Wspólne schematy Zod (paginacja, season format, UUID)

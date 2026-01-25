@@ -2,7 +2,7 @@
 
 ## 1. Przegląd produktu
 
-Volleyball Teams Knowledge Base to kompleksowa baza wiedzy o składach siatkarskich, która centralizuje rozproszone i niepełne dane z różnych źródeł internetowych. System wykorzystuje sztuczną inteligencję do automatycznego wyszukiwania, analizowania i aktualizowania składów drużyn, oferując użytkownikom kompletną i aktualną informację o zawodnikach, trenerach i klubach z różnych lig światowych.
+Volleyball Teams Knowledge Base to kompleksowa baza wiedzy o składach siatkarskich, która centralizuje rozproszone i niepełne dane z różnych źródeł internetowych. Narzędzie zostało przygotowane z pomocą sztucznej inteligencji i oferuje użytkownikom kompletną i aktualną informację o zawodnikach, trenerach i klubach z różnych lig światowych.
 
 Aplikacja webowa umożliwia przeglądanie składów klubów w podziale na sezony, śledzenie historii transferów zawodników oraz zgłaszanie brakujących danych przez społeczność użytkowników. System kont pozwala na personalizację doświadczenia poprzez możliwość oznaczania ulubionych klubów.
 
@@ -53,15 +53,16 @@ Te problemy prowadzą do frustracji użytkowników, utraty czasu oraz podejmowan
 
 - System logowania dla administratora
 - Interfejs do akceptacji/odrzucenia zgłoszeń użytkowników
-- Log działań AI z raportowaniem znalezionych aktualizacji i różnic
-- Możliwość ręcznego dodawania/edytowania danych
-
-### 3.5 Integracja AI
-
-- Automatyczne wyszukiwanie składów ze stron lig i innych źródeł
-- Okresowe sprawdzanie źródeł pod kątem aktualizacji składów
-- Analiza i przetwarzanie znalezionych danych w oparciu o przykłady treningowe
-- Raportowanie działań przez system logów w panelu administratora
+- CRUD (Create, Read, Update, Delete) dla wszystkich encji w systemie:
+  - Ligi (Leagues): dodawanie, edycja, usuwanie lig
+  - Kluby (Clubs): dodawanie, edycja, usuwanie klubów z możliwością przypisania do ligi przez dropdown
+  - Sezony (Seasons): dodawanie, edycja, usuwanie sezonów
+  - Zawodnicy (Players): dodawanie, edycja, usuwanie zawodników z możliwością przypisania do klubu i sezonu przez dropdown
+  - Trenerzy (Coaches): dodawanie, edycja, usuwanie trenerów z możliwością przypisania do klubu i sezonu przez dropdown
+- Formularz dla każdej encji z polami odpowiadającymi kolumnom w bazie danych
+- Walidacja wprowadzanych danych przed zapisem
+- Potwierdzenie przed usunięciem rekordów
+- Powiązania między encjami (np. zawodnik-klub-sezon) zarządzane przez dropdown w formularzu edycji encji nadrzędnej
 
 ## 4. Granice produktu
 
@@ -75,6 +76,7 @@ Te problemy prowadzą do frustracji użytkowników, utraty czasu oraz podejmowan
 - Eksport danych
 - System powiadomień
 - Analityka użytkowania
+- Automatyczne zbieranie i aktualizowanie danych przez AI (planowane na kolejne etapy projektu)
 
 ### 4.2 Ograniczenia techniczne
 
@@ -248,31 +250,22 @@ Kryteria akceptacji:
 - Automatyczne usunięcie zgłoszenia po 30 dniach od decyzji
 - Log działania w systemie
 
-### US-015: Przeglądanie logów AI
+### US-015: Zarządzanie danymi w panelu administracyjnym
 
-Jako administrator chcę zobaczyć logi działania AI, aby monitorować automatyczne aktualizacje składów.
-
-Kryteria akceptacji:
-
-- Chronologiczna lista działań AI
-- Każdy wpis zawiera: datę, źródło, typ działania, wynik
-- Filtrowanie według typu działania i źródła
-- Możliwość wyszukiwania po frazie
-- Eksport logów do pliku tekstowego
-
-### US-016: Ręczne dodawanie/edycja danych
-
-Jako administrator chcę móc ręcznie dodać lub edytować dane, aby poprawić błędy lub dodać brakujące informacje.
+Jako administrator chcę móc dodawać, edytować i usuwać dane wszystkich encji w systemie, aby utrzymać bazę danych w aktualnym stanie.
 
 Kryteria akceptacji:
 
-- Formularz dodawania nowego zawodnika/trenera/klubu
-- Formularz edycji istniejących rekordów
-- Walidacja poprawności wprowadzanych danych
-- Log zmian z informacją o autorze modyfikacji
-- Potwierdzenie przed zapisaniem zmian
+- Lista dostępnych encji do zarządzania: Ligi, Kluby, Sezony, Zawodnicy, Trenerzy
+- Widok listy rekordów dla każdej encji z opcjami dodawania, edycji i usuwania
+- Formularze dodawania/edycji zawierające wszystkie pola z bazy danych
+- Dropdown do wyboru powiązanych encji (np. przypisanie klubu do ligi, zawodnika do klubu i sezonu)
+- Walidacja poprawności wprowadzanych danych przed zapisem
+- Potwierdzenie przed usunięciem rekordu
+- Komunikaty sukcesu/błędu po wykonaniu operacji
+- Log zmian z informacją o autorze i czasie modyfikacji
 
-### US-017: Obsługa błędów 404
+### US-016: Obsługa błędów 404
 
 Jako użytkownik chcę zobaczyć przyjazną stronę błędu, gdy próbuję uzyskać dostęp do nieistniejącej strony.
 
@@ -283,7 +276,7 @@ Kryteria akceptacji:
 - Informacja o możliwych przyczynach błędu
 - Zachowanie spójnego designu ze stroną
 
-### US-018: Obsługa błędów serwera
+### US-017: Obsługa błędów serwera
 
 Jako użytkownik chcę zostać poinformowany o problemach serwera w sposób zrozumiały.
 
@@ -298,18 +291,21 @@ Kryteria akceptacji:
 
 ### 6.1 Główne kryterium sukcesu
 
-- 90% składów generowanych przez AI jest akceptowanych przez administratora bez konieczności modyfikacji
+- Użytkownicy aktywnie korzystają z funkcjonalności przeglądania składów i dodawania ulubionych drużyn
+- Minimum 80% klubów z podstawowych lig ma kompletne i aktualne składy
 
 ### 6.2 Wskaźniki zaangażowania użytkowników
 
 - Użytkownicy aktywnie korzystają z funkcjonalności polubienia klubów (minimum 20% zarejestrowanych użytkowników ma przynajmniej jeden ulubiony klub)
 - Średnio 3+ klubów polubione przez aktywnego użytkownika
 - Tygodniowy powrót użytkowników na poziomie minimum 40%
+- Minimum 10 zgłoszeń składów przez użytkowników miesięcznie po pierwszych 3 miesiącach
+- 70%+ zgłoszonych przez użytkowników składów jest akceptowanych przez administratora
 
 ### 6.3 Wskaźniki jakości danych
 
 - Pokrycie składów: minimum 80% klubów z podstawowych lig ma kompletne składy na aktualny sezon
-- Aktualność danych: maksymalnie 7 dni opóźnienia w aktualizacji składów względem źródeł
+- Aktualność danych: składy są aktualizowane na bieżąco przez administratora
 - Dokładność danych: mniej niż 5% zgłoszeń błędów w danych przez użytkowników
 
 ### 6.4 Wskaźniki techniczne
@@ -318,10 +314,10 @@ Kryteria akceptacji:
 - Czas ładowania strony poniżej 3 sekund dla 95% użytkowników
 - Brak krytycznych błędów bezpieczeństwa
 
-### 6.5 Wskaźniki społeczności
+### 6.5 Wskaźniki administracyjne
 
-- Minimum 10 zgłoszeń składów przez użytkowników miesięcznie po pierwszych 3 miesiącach
-- 70%+ zgłoszonych przez użytkowników składów jest akceptowanych przez administratora
 - Średni czas odpowiedzi administratora na zgłoszenia nie przekracza 48 godzin
+- Administrator efektywnie zarządza danymi wszystkich encji w systemie
+- Baza danych jest konsekwentnie uzupełniana i aktualizowana
 
-Sukces produktu będzie mierzony głównie przez osiągnięcie 90% skuteczności AI w generowaniu poprawnych składów oraz aktywne wykorzystanie funkcji społecznościowych przez użytkowników, co potwierdzi wartość produktu jako centralnego źródła wiedzy o składach siatkarskich.
+Sukces produktu będzie mierzony głównie przez aktywne wykorzystanie funkcji przeglądania składów, dodawania ulubionych drużyn oraz zgłaszania propozycji składów przez użytkowników, co potwierdzi wartość produktu jako centralnego źródła wiedzy o składach siatkarskich.

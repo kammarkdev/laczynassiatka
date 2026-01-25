@@ -367,26 +367,114 @@ export interface ListAiLogsResponseDto {
 export type GetAiLogResponseDto = AiLogDto;
 
 // ---------------------------------------------------------------------------
-// admin entity commands (optional, for future admin ui)
+// admin entity commands (CRUD)
 // ---------------------------------------------------------------------------
 
-// basic shapes for potential admin create/update operations;
-// they are intentionally minimal and map directly to insert/update shapes.
+// player season input for admin forms
+export interface AdminPlayerSeasonInput {
+  season: PlayersSeasonsRow["season"];
+  club_id: PlayersSeasonsRow["club_id"];
+  jersey_number?: PlayersSeasonsRow["jersey_number"];
+  is_player_changed_the_club: PlayersSeasonsRow["is_player_changed_the_club"];
+  club_in_season: PlayersSeasonsRow["club_in_season"];
+}
 
-export type AdminCreatePlayerCommand = Pick<PlayerRow, "name" | "surname" | "country_code" | "position"> & {
+export interface AdminCoachSeasonInput {
+  season: CoachesSeasonsRow["season"];
+  club_id: CoachesSeasonsRow["club_id"];
+  role: CoachesSeasonsRow["role"];
+  club_in_season: CoachesSeasonsRow["club_in_season"];
+}
+
+// player
+export interface AdminCreatePlayerCommand {
+  name: PlayerRow["name"];
+  surname: PlayerRow["surname"];
+  country_code: PlayerRow["country_code"];
+  position: PlayerRow["position"];
   birthday?: PlayerRow["birthday"];
   height?: PlayerRow["height"];
   weight?: PlayerRow["weight"];
   attack_reach?: PlayerRow["attack_reach"];
   block_reach?: PlayerRow["block_reach"];
+  seasons?: AdminPlayerSeasonInput[];
+}
+
+export type AdminUpdatePlayerCommand = Partial<Omit<AdminCreatePlayerCommand, "seasons">> & {
+  seasons?: AdminPlayerSeasonInput[];
 };
 
-export type AdminUpdatePlayerCommand = Partial<AdminCreatePlayerCommand>;
+export interface AdminPlayerDetailDto extends PlayerDto {
+  seasons: {
+    season: PlayersSeasonsRow["season"];
+    club_id: ClubRow["id"];
+    club_name: ClubRow["name"];
+    jersey_number: PlayersSeasonsRow["jersey_number"];
+    is_player_changed_the_club: PlayersSeasonsRow["is_player_changed_the_club"];
+    club_in_season: PlayersSeasonsRow["club_in_season"];
+  }[];
+}
 
-export type AdminCreateClubCommand = Pick<ClubRow, "name" | "country_code"> & {
+// coach
+export interface AdminCreateCoachCommand {
+  name: CoachRow["name"];
+  surname: CoachRow["surname"];
+  country_code: CoachRow["country_code"];
+  birthday?: CoachRow["birthday"];
+  player_id?: CoachRow["player_id"];
+  seasons?: AdminCoachSeasonInput[];
+}
+
+export type AdminUpdateCoachCommand = Partial<Omit<AdminCreateCoachCommand, "seasons">> & {
+  seasons?: AdminCoachSeasonInput[];
+};
+
+export interface AdminCoachDetailDto extends CoachDto {
+  seasons: {
+    season: CoachesSeasonsRow["season"];
+    club_id: ClubRow["id"];
+    club_name: ClubRow["name"];
+    role: CoachRoleRow["role_code"];
+    role_name_pl: CoachRoleRow["name_pl"];
+    club_in_season: CoachesSeasonsRow["club_in_season"];
+  }[];
+}
+
+// club
+export interface AdminCreateClubCommand {
+  name: ClubRow["name"];
+  country_code: ClubRow["country_code"];
   city?: ClubRow["city"];
   logo_url?: ClubRow["logo_url"];
   founded_year?: ClubRow["founded_year"];
-};
+}
 
 export type AdminUpdateClubCommand = Partial<AdminCreateClubCommand>;
+
+// league
+export interface AdminCreateLeagueCommand {
+  name: LeagueRow["name"];
+  country_code: LeagueRow["country_code"];
+}
+
+export type AdminUpdateLeagueCommand = Partial<AdminCreateLeagueCommand>;
+
+// seasons-leagues
+export interface AdminCreateSeasonLeagueCommand {
+  club_id: SeasonsLeaguesRow["club_id"];
+  league_id: SeasonsLeaguesRow["league_id"];
+  season: SeasonsLeaguesRow["season"];
+}
+
+export interface AdminSeasonLeagueDto {
+  club_id: ClubRow["id"];
+  club_name: ClubRow["name"];
+  league_id: LeagueRow["id"];
+  league_name: LeagueRow["name"];
+  season: SeasonsLeaguesRow["season"];
+}
+
+export interface ListAdminSeasonsLeaguesResponseDto {
+  data: AdminSeasonLeagueDto[];
+  pagination: PaginationMeta;
+}

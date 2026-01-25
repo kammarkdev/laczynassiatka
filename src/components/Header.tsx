@@ -1,14 +1,36 @@
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../lib/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
+import { supabaseClient } from "../db/supabase.client";
 
 export default function Header() {
   // Use useContext directly to avoid throwing error if context is not available
   const authContext = useContext(AuthContext);
   const user = authContext?.user ?? null;
   const signOut = authContext?.signOut ?? (async () => {});
+  const [isAdmin, setIsAdmin] = useState(false);
 
   console.log('[Header] Rendering with user:', user?.email || 'no user');
+
+  useEffect(() => {
+    async function checkAdmin() {
+      if (!user) {
+        setIsAdmin(false);
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient.rpc("is_admin");
+        if (!error && data === true) {
+          setIsAdmin(true);
+        } else {
+          setIsAdmin(false);
+        }
+      } catch {
+        setIsAdmin(false);
+      }
+    }
+    checkAdmin();
+  }, [user]);
 
   return (
     <header className="border-b">
@@ -23,6 +45,11 @@ export default function Header() {
               <a href="/favorites">Ulubione</a>
               <a href="/submit-roster">Zgłoś skład</a>
               <a href="/my-submissions">Moje zgłoszenia</a>
+              {isAdmin && (
+                <a href="/admin/data" className="font-semibold text-blue-600">
+                  Panel Admina
+                </a>
+              )}
               <Button variant="ghost" size="sm" onClick={signOut}>
                 Wyloguj
               </Button>

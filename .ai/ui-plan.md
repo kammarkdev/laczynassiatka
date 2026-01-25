@@ -7,7 +7,7 @@ Aplikacja Volleyball Teams Knowledge Base to aplikacja webowa oparta na Astro 5 
 Główne przepływy użytkownika obejmują:
 - **Przepływ publiczny**: przeglądanie lig, klubów, składów i profilów zawodników bez konieczności logowania
 - **Przepływ zalogowanego użytkownika**: dodatkowe funkcje personalizacji (ulubione kluby, zgłaszanie składów, śledzenie własnych zgłoszeń)
-- **Przepływ administratora**: zarządzanie zgłoszeniami użytkowników, monitoring logów AI, opcjonalna ręczna edycja danych
+- **Przepływ administratora**: zarządzanie zgłoszeniami użytkowników, zarządzanie danymi wszystkich encji (CRUD)
 
 Aplikacja wykorzystuje React Query (TanStack Query) do zarządzania stanem danych z API, React Context API do zarządzania autentykacją przez Supabase Auth, oraz optymistyczne aktualizacje dla interakcji użytkownika (np. polubienia klubów).
 
@@ -320,77 +320,47 @@ Aplikacja wykorzystuje React Query (TanStack Query) do zarządzania stanem danyc
 
 ---
 
-### 2.11 Panel administracyjny - Logi AI (`/admin/ai-logs`)
+### 2.12 Panel administracyjny - Zarządzanie danymi (`/admin/data`)
 
-**Główny cel**: Wyświetlenie logów działań AI z możliwością filtrowania i wyszukiwania dla monitorowania automatycznych aktualizacji składów.
-
-**Kluczowe informacje do wyświetlenia**:
-- Chronologiczna lista działań AI (najnowsze na górze)
-- Każdy wpis zawiera: datę, źródło, typ działania, wynik, czas wykonania
-- Filtrowanie według typu działania (search/update/analysis/error) i statusu wyniku (success/failure/partial)
-- Filtrowanie według zakresu dat (from/to)
-- Wyszukiwanie po frazie (w źródle lub danych wynikowych)
-- Eksport logów do pliku tekstowego (opcjonalnie)
-- Paginacja
-
-**Kluczowe komponenty widoku**:
-- `AiLogsList` - lista logów AI
-- `AiLogCard` - karta logu z szczegółami
-- `AiLogFilters` - filtry (typ działania, status wyniku, zakres dat)
-- `SearchInput` - pole wyszukiwania
-- `ExportButton` - przycisk eksportu (opcjonalnie)
-- `Pagination`
-- `EmptyState`
-- `AdminSidebar`
-- `Header`, `Footer`
-
-**UX, dostępność i względy bezpieczeństwa**:
-- Responsywność: lista kart na mobile, tabela na desktop
-- Filtrowanie: multiple filters z możliwością kombinacji
-- Wyszukiwanie: real-time search po frazie
-- Eksport: opcjonalna funkcja eksportu do pliku tekstowego
-- Loading state: Skeleton components
-- Paginacja: domyślny page_size 20
-- Dostępność: semantyczne listy, aria-labels
-- Autoryzacja: dostęp tylko dla administratorów
-- API: `GET /api/v1/admin/ai/logs?action_type={type}&result_status={status}&from={timestamp}&to={timestamp}&page={page}&page_size={size}`, `GET /api/v1/admin/ai/logs/{log_id}` (dla szczegółów)
-
-**Mapowanie do historyjek użytkownika**: US-015
-
----
-
-### 2.12 Panel administracyjny - Edycja danych (`/admin/data`)
-
-**Główny cel**: Umożliwienie administratorowi ręcznego dodawania/edycji danych (zawodników, trenerów, klubów, lig) w celu poprawy błędów lub uzupełnienia brakujących informacji.
+**Główny cel**: Umożliwienie administratorowi zarządzania wszystkimi danymi w systemie poprzez prosty interfejs CRUD dla wszystkich encji (ligi, kluby, sezony, zawodnicy, trenerzy, powiązania).
 
 **Kluczowe informacje do wyświetlenia**:
-- Formularze dodawania/edycji dla każdego typu encji (zawodnicy, trenerzy, kluby, ligi)
-- Walidacja poprawności wprowadzanych danych
-- Potwierdzenie przed zapisaniem zmian
-- Informacja o autorze modyfikacji (log zmian)
+- Zakładki dla każdej encji: Players, Coaches, Clubs, Leagues, Seasons Management
+- Lista rekordów dla wybranej encji z opcjami dodawania, edycji i usuwania
+- Formularze dodawania/edycji zawierające wszystkie pola z bazy danych
+- Dropdown do wyboru powiązanych encji (np. przypisanie klubu do ligi, zawodnika do klubu i sezonu)
+- Dla zawodników i trenerów: lista powiązań sezon-klub z możliwością edycji klubu przez dropdown
+- Potwierdzenie przed usunięciem rekordu
+- Komunikaty sukcesu/błędu po wykonaniu operacji
 
 **Kluczowe komponenty widoku**:
-- `AdminDataEditor` - główny komponent edytora danych
-- `EntityTabs` - zakładki dla różnych typów encji (Players/Coaches/Clubs/Leagues)
+- `AdminDataManagement` - główny kontener z zakładkami
+- `EntityTabs` - zakładki dla różnych typów encji
+- `EntityList` - lista encji z możliwością edycji/usunięcia
 - `EntityForm` - formularz dodawania/edycji encji
-- `EntityList` - lista encji z możliwością edycji
-- `ConfirmDialog` - dialog potwierdzenia przed zapisaniem
-- `AdminSidebar`
-- `Header`, `Footer`
+- `PlayerForm` / `CoachForm` - dedykowane formularze z obsługą powiązań sezon-klub
+- `ClubForm` / `LeagueForm` - proste formularze dla podstawowych danych
+- `SeasonsLeaguesManager` - zarządzanie powiązaniami klub-liga-sezon
+- `ConfirmDialog` - dialog potwierdzenia przed usunięciem
+- `AdminSidebar` - nawigacja sidebara
+- `EmptyState` - komunikat gdy brak danych
 
 **UX, dostępność i względy bezpieczeństwa**:
 - Responsywność: formularze dostosowane do mobile
 - Walidacja: real-time validation przez Zod (zgodna z API)
-- Potwierdzenie: dialog przed zapisaniem zmian
+- Potwierdzenie: dialog przed usunięciem rekordu
 - Loading state: Skeleton components
 - Obsługa błędów: wyświetlanie błędów walidacji i błędów API
 - Dostępność: semantyczne formularze, aria-labels
 - Autoryzacja: dostęp tylko dla administratorów
-- API: `POST /api/v1/admin/players`, `PATCH /api/v1/admin/players/{player_id}`, analogicznie dla innych encji (opcjonalne w MVP)
+- API: 
+  - `GET /admin/players`, `POST /admin/players`, `PATCH /admin/players/{id}`, `DELETE /admin/players/{id}`
+  - `GET /admin/coaches`, `POST /admin/coaches`, `PATCH /admin/coaches/{id}`, `DELETE /admin/coaches/{id}`
+  - `GET /admin/clubs`, `POST /admin/clubs`, `PATCH /admin/clubs/{id}`, `DELETE /admin/clubs/{id}`
+  - `GET /admin/leagues`, `POST /admin/leagues`, `PATCH /admin/leagues/{id}`, `DELETE /admin/leagues/{id}`
+  - `GET /admin/seasons-leagues`, `POST /admin/seasons-leagues`, `DELETE /admin/seasons-leagues/{club_id}/{league_id}/{season}`
 
-**Mapowanie do historyjek użytkownika**: US-016
-
-**Uwaga**: Ten widok jest opcjonalny w MVP zgodnie z notatkami ("najprostszy możliwy panel admina"). Może być pominięty w pierwszej fazie, jeśli edycja danych nie jest krytyczna.
+**Mapowanie do historyjek użytkownika**: US-015 (zaktualizowane w PRD)
 
 ---
 
@@ -418,7 +388,7 @@ Aplikacja wykorzystuje React Query (TanStack Query) do zarządzania stanem danyc
 
 ---
 
-### 2.14 Strona błędu 500 (`/500`)
+### 2.13 Strona błędu 404 (`/404`)
 
 **Główny cel**: Wyświetlenie przyjaznej strony błędu, gdy wystąpi błąd serwera.
 
@@ -495,14 +465,15 @@ Aplikacja wykorzystuje React Query (TanStack Query) do zarządzania stanem danyc
 - System weryfikuje rolę administratora (`is_admin()`)
 - Po udanym logowaniu administrator ma dostęp do panelu administracyjnego
 
-**Panel administracyjny:**
+**Przepływ administratora:**
 - Administrator wchodzi do `/admin/submissions` aby przeglądać zgłoszenia użytkowników
 - Może filtrować zgłoszenia według statusu
 - Może akceptować/odrzucać zgłoszenia z opcjonalnym komentarzem
-- Administrator wchodzi do `/admin/ai-logs` aby monitorować logi AI
-- Może filtrować logi według typu działania, statusu wyniku, zakresu dat
-- Może wyszukiwać po frazie
-- Opcjonalnie: administrator może edytować dane w `/admin/data`
+- Administrator wchodzi do `/admin/data` aby zarządzać danymi w systemie
+- Może przełączać się między zakładkami: Players, Coaches, Clubs, Leagues, Seasons Management
+- Może dodawać nowe rekordy przez formularze
+- Może edytować istniejące rekordy (w tym zmieniać powiązania sezon-klub przez dropdown)
+- Może usuwać rekordy z potwierdzeniem
 
 ### 3.4 Obsługa błędów i edge cases
 
@@ -563,8 +534,7 @@ Aplikacja wykorzystuje React Query (TanStack Query) do zarządzania stanem danyc
 **Struktura sidebar:**
 - Linki do sekcji panelu admina:
   - Zgłoszenia (`/admin/submissions`)
-  - Logi AI (`/admin/ai-logs`)
-  - Edycja danych (`/admin/data`) - opcjonalnie
+  - Zarządzanie danymi (`/admin/data`)
 - Aktywna sekcja jest wyróżniona wizualnie
 - Responsywność: sidebar ukryty na mobile, hamburger menu zamiast tego
 
@@ -635,7 +605,8 @@ Aplikacja wykorzystuje React Query (TanStack Query) do zarządzania stanem danyc
 - `SubmissionForm` - formularz zgłaszania składu
 - `JSONTextarea` - textarea z walidacją JSON
 - `AdminSubmissionsList` - lista zgłoszeń dla admina
-- `AiLogsList` - lista logów AI
+- `AdminDataManagement` - zarządzanie danymi CRUD
+- `EntityForm` - formularze dodawania/edycji encji
 
 **Pomocnicze:**
 - `EmptyState` - komponenty dla pustych stanów
@@ -857,10 +828,9 @@ Aplikacja wykorzystuje React Query (TanStack Query) do zarządzania stanem danyc
 | US-012: Logowanie administratora | Strona logowania (`/login`) | `LoginForm` (z weryfikacją roli) |
 | US-013: Przeglądanie zgłoszeń | Panel admina - Zgłoszenia (`/admin/submissions`) | `AdminSubmissionsList` |
 | US-014: Akceptacja/odrzucenie zgłoszenia | Panel admina - Zgłoszenia (`/admin/submissions`) | `SubmissionReviewCard` |
-| US-015: Przeglądanie logów AI | Panel admina - Logi AI (`/admin/ai-logs`) | `AiLogsList` |
-| US-016: Ręczne dodawanie/edycja danych | Panel admina - Edycja danych (`/admin/data`) | `AdminDataEditor` (opcjonalnie) |
-| US-017: Obsługa błędów 404 | Strona błędu 404 (`/404`) | `Error404` |
-| US-018: Obsługa błędów serwera | Strona błędu 500 (`/500`) | `Error500` |
+| US-015: Zarządzanie danymi w panelu administracyjnym | Panel admina - Zarządzanie danymi (`/admin/data`) | `AdminDataManagement` |
+| US-016: Obsługa błędów 404 | Strona błędu 404 (`/404`) | `Error404` |
+| US-017: Obsługa błędów serwera | Strona błędu 500 (`/500`) | `Error500` |
 
 ---
 
@@ -934,8 +904,8 @@ Aplikacja wykorzystuje React Query (TanStack Query) do zarządzania stanem danyc
 ### 13.4 Panel admina - zakres funkcjonalności
 
 **Założenie:**
-- W MVP: tylko przeglądanie i akceptacja zgłoszeń, monitoring logów AI
-- Edycja danych opcjonalna (może być pominięta w pierwszej fazie)
+- W MVP: przeglądanie i akceptacja zgłoszeń, pełny CRUD dla wszystkich encji (ligi, kluby, sezony, zawodnicy, trenerzy)
+- Edycja powiązań sezon-klub przez dropdown w formularzach edycji zawodników i trenerów
 
 ### 13.5 Formatowanie dat
 

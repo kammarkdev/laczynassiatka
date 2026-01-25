@@ -30,3 +30,37 @@ export async function apiFetch<T>(
   return response.json();
 }
 
+// API client with axios-like interface
+export const apiClient = {
+  async get<T>(endpoint: string, config?: { params?: Record<string, any> }): Promise<{ data: T }> {
+    const url = config?.params 
+      ? `${endpoint}?${new URLSearchParams(config.params).toString()}`
+      : endpoint;
+    const data = await apiFetch<T>(url);
+    return { data };
+  },
+
+  async post<T>(endpoint: string, body?: any): Promise<{ data: T }> {
+    const data = await apiFetch<T>(endpoint, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+    return { data };
+  },
+
+  async patch<T>(endpoint: string, body?: any): Promise<{ data: T }> {
+    const data = await apiFetch<T>(endpoint, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    });
+    return { data };
+  },
+
+  async delete<T>(endpoint: string): Promise<{ data: T }> {
+    const data = await apiFetch<T>(endpoint, {
+      method: "DELETE",
+    });
+    return { data };
+  },
+};
+

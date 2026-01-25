@@ -1,0 +1,8 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { AdminDataManagementWrapper } from "../../components/pages/AdminDataManagementWrapper";
+---
+
+<AdminLayout>
+  <AdminDataManagementWrapper client:only="react" />
+</AdminLayout>
