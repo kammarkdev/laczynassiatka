@@ -10,4 +10,3 @@ export function useLeagues(season: string) {
     gcTime: 3600000,
   });
 }
-

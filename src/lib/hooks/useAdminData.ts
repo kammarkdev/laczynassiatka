@@ -39,7 +39,7 @@ import {
 } from "../api/admin";
 
 // Players
-export function useAdminPlayers(page: number = 1) {
+export function useAdminPlayers(page = 1) {
   return useQuery({
     queryKey: ["admin", "players", page],
     queryFn: () => adminGetPlayers({ page, page_size: 20 }),
@@ -49,7 +49,10 @@ export function useAdminPlayers(page: number = 1) {
 export function useAdminPlayer(playerId: string | null) {
   return useQuery({
     queryKey: ["admin", "players", playerId],
-    queryFn: () => adminGetPlayer(playerId!),
+    queryFn: () => {
+      if (!playerId) throw new Error("Player ID is required");
+      return adminGetPlayer(playerId);
+    },
     enabled: !!playerId,
   });
 }
@@ -87,7 +90,7 @@ export function useDeletePlayer() {
 }
 
 // Coaches
-export function useAdminCoaches(page: number = 1) {
+export function useAdminCoaches(page = 1) {
   return useQuery({
     queryKey: ["admin", "coaches", page],
     queryFn: () => adminGetCoaches({ page, page_size: 20 }),
@@ -97,7 +100,10 @@ export function useAdminCoaches(page: number = 1) {
 export function useAdminCoach(coachId: string | null) {
   return useQuery({
     queryKey: ["admin", "coaches", coachId],
-    queryFn: () => adminGetCoach(coachId!),
+    queryFn: () => {
+      if (!coachId) throw new Error("Coach ID is required");
+      return adminGetCoach(coachId);
+    },
     enabled: !!coachId,
   });
 }
@@ -135,7 +141,7 @@ export function useDeleteCoach() {
 }
 
 // Clubs
-export function useAdminClubs(page: number = 1) {
+export function useAdminClubs(page = 1) {
   return useQuery({
     queryKey: ["admin", "clubs", page],
     queryFn: () => adminGetClubs({ page, page_size: 20 }),
@@ -145,7 +151,10 @@ export function useAdminClubs(page: number = 1) {
 export function useAdminClub(clubId: string | null) {
   return useQuery({
     queryKey: ["admin", "clubs", clubId],
-    queryFn: () => adminGetClub(clubId!),
+    queryFn: () => {
+      if (!clubId) throw new Error("Club ID is required");
+      return adminGetClub(clubId);
+    },
     enabled: !!clubId,
   });
 }
@@ -193,7 +202,10 @@ export function useAdminLeagues() {
 export function useAdminLeague(leagueId: string | null) {
   return useQuery({
     queryKey: ["admin", "leagues", leagueId],
-    queryFn: () => adminGetLeague(leagueId!),
+    queryFn: () => {
+      if (!leagueId) throw new Error("League ID is required");
+      return adminGetLeague(leagueId);
+    },
     enabled: !!leagueId,
   });
 }
@@ -231,7 +243,7 @@ export function useDeleteLeague() {
 }
 
 // Seasons-Leagues
-export function useAdminSeasonsLeagues(page: number = 1) {
+export function useAdminSeasonsLeagues(page = 1) {
   return useQuery({
     queryKey: ["admin", "seasons-leagues", page],
     queryFn: () => adminGetSeasonsLeagues({ page, page_size: 20 }),

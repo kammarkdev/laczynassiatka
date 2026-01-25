@@ -1,10 +1,4 @@
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface SeasonSelectorProps {
   clubId: string;
@@ -13,11 +7,7 @@ interface SeasonSelectorProps {
   onSeasonChange: (season: string) => void;
 }
 
-export function SeasonSelector({
-  currentSeason,
-  seasons,
-  onSeasonChange,
-}: SeasonSelectorProps) {
+export function SeasonSelector({ currentSeason, seasons, onSeasonChange }: SeasonSelectorProps) {
   return (
     <Select value={currentSeason} onValueChange={onSeasonChange}>
       <SelectTrigger className="w-[180px]">
@@ -33,4 +23,3 @@ export function SeasonSelector({
     </Select>
   );
 }
-

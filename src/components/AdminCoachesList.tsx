@@ -1,24 +1,11 @@
 import { useState, useEffect } from "react";
 import { Plus, Edit, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import type {
-  CoachDto,
-  AdminCreateCoachCommand,
-  AdminUpdateCoachCommand,
-  AdminCoachDetailDto,
-  AdminCoachSeasonInput,
-} from "../types";
+import type { CoachDto, AdminCreateCoachCommand, AdminCoachSeasonInput } from "../types";
 
 import { Button } from "./ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "./ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
@@ -67,7 +54,7 @@ export function AdminCoachesList() {
       await deleteMutation.mutateAsync(deleteConfirm.coach.id);
       toast.success("Trener został usunięty");
       setDeleteConfirm({ isOpen: false, coach: null });
-    } catch (error) {
+    } catch {
       toast.error("Nie udało się usunąć trenera");
     }
   };
@@ -207,8 +194,8 @@ function CoachFormDialog({
               club_in_season: s.club_in_season,
             })),
           });
-        } catch (error) {
-          console.error('Failed to fetch coach details:', error);
+        } catch {
+          // Silently handle fetch errors
         }
       };
       fetchCoachDetails();
@@ -249,7 +236,7 @@ function CoachFormDialog({
     setFormData({ ...formData, seasons: newSeasons });
   };
 
-  const handleSeasonChange = (index: number, field: keyof AdminCoachSeasonInput, value: any) => {
+  const handleSeasonChange = (index: number, field: keyof AdminCoachSeasonInput, value: string | number) => {
     const newSeasons = [...(formData.seasons || [])];
     newSeasons[index] = { ...newSeasons[index], [field]: value };
     setFormData({ ...formData, seasons: newSeasons });
@@ -267,7 +254,7 @@ function CoachFormDialog({
         toast.success("Trener został dodany");
       }
       onSuccess();
-    } catch (error) {
+    } catch {
       toast.error("Wystąpił błąd");
     }
   };

@@ -22,4 +22,3 @@ export function CountryFlag({ countryCode, className = "", size = 20 }: CountryF
     </span>
   );
 }
-

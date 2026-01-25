@@ -43,4 +43,3 @@ export function PlayerView({ playerId }: PlayerViewProps) {
     </>
   );
 }
-

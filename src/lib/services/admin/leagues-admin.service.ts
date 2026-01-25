@@ -38,7 +38,12 @@ export async function updateLeague(
   if (command.name !== undefined) updateFields.name = command.name;
   if (command.country_code !== undefined) updateFields.country_code = command.country_code;
 
-  const { data: league, error } = await supabase.from("leagues").update(updateFields).eq("id", leagueId).select().single();
+  const { data: league, error } = await supabase
+    .from("leagues")
+    .update(updateFields)
+    .eq("id", leagueId)
+    .select()
+    .single();
 
   if (error) throw error;
 

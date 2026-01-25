@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { SupabaseClient } from "../../../db/supabase.client.ts";
-import type { AdminCreateSeasonLeagueCommand, AdminSeasonLeagueDto, ListAdminSeasonsLeaguesResponseDto } from "../../../types.ts";
+import type { AdminCreateSeasonLeagueCommand, ListAdminSeasonsLeaguesResponseDto } from "../../../types.ts";
 
 import { seasonFormatSchema, uuidSchema, getRange } from "../../utils/validation.ts";
 

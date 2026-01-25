@@ -15,10 +15,7 @@ export function HistoryEntry({ entry }: HistoryEntryProps) {
           <div className="flex items-center gap-3">
             <div>
               <div className="font-semibold text-lg">
-                <a
-                  href={`/clubs/${entry.club_id}?season=${entry.season}`}
-                  className="hover:underline"
-                >
+                <a href={`/clubs/${entry.club_id}?season=${entry.season}`} className="hover:underline">
                   {entry.club_name}
                 </a>
               </div>
@@ -26,9 +23,7 @@ export function HistoryEntry({ entry }: HistoryEntryProps) {
                 Sezon {entry.season} {entry.jersey_number && `• #${entry.jersey_number}`}
               </div>
               {entry.league_names.length > 0 && (
-                <div className="text-xs text-muted-foreground mt-1">
-                  {entry.league_names.join(", ")}
-                </div>
+                <div className="text-xs text-muted-foreground mt-1">{entry.league_names.join(", ")}</div>
               )}
             </div>
           </div>
@@ -43,4 +38,3 @@ export function HistoryEntry({ entry }: HistoryEntryProps) {
     </Card>
   );
 }
-

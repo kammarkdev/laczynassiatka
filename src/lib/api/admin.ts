@@ -25,10 +25,7 @@ import { apiClient } from "./client";
 const BASE_PATH = "/admin";
 
 // Players
-export async function adminGetPlayers(params: {
-  page?: number;
-  page_size?: number;
-}): Promise<ListPlayersResponseDto> {
+export async function adminGetPlayers(params: { page?: number; page_size?: number }): Promise<ListPlayersResponseDto> {
   const response = await apiClient.get(`${BASE_PATH}/players`, { params });
   return response.data;
 }
@@ -43,7 +40,10 @@ export async function adminCreatePlayer(command: AdminCreatePlayerCommand): Prom
   return response.data;
 }
 
-export async function adminUpdatePlayer(playerId: string, command: AdminUpdatePlayerCommand): Promise<AdminPlayerDetailDto> {
+export async function adminUpdatePlayer(
+  playerId: string,
+  command: AdminUpdatePlayerCommand
+): Promise<AdminPlayerDetailDto> {
   const response = await apiClient.patch(`${BASE_PATH}/players/${playerId}`, command);
   return response.data;
 }
@@ -53,10 +53,7 @@ export async function adminDeletePlayer(playerId: string): Promise<void> {
 }
 
 // Coaches
-export async function adminGetCoaches(params: {
-  page?: number;
-  page_size?: number;
-}): Promise<ListCoachesResponseDto> {
+export async function adminGetCoaches(params: { page?: number; page_size?: number }): Promise<ListCoachesResponseDto> {
   const response = await apiClient.get(`${BASE_PATH}/coaches`, { params });
   return response.data;
 }
@@ -71,7 +68,10 @@ export async function adminCreateCoach(command: AdminCreateCoachCommand): Promis
   return response.data;
 }
 
-export async function adminUpdateCoach(coachId: string, command: AdminUpdateCoachCommand): Promise<AdminCoachDetailDto> {
+export async function adminUpdateCoach(
+  coachId: string,
+  command: AdminUpdateCoachCommand
+): Promise<AdminCoachDetailDto> {
   const response = await apiClient.patch(`${BASE_PATH}/coaches/${coachId}`, command);
   return response.data;
 }
@@ -81,10 +81,7 @@ export async function adminDeleteCoach(coachId: string): Promise<void> {
 }
 
 // Clubs
-export async function adminGetClubs(params: {
-  page?: number;
-  page_size?: number;
-}): Promise<ListClubsResponseDto> {
+export async function adminGetClubs(params: { page?: number; page_size?: number }): Promise<ListClubsResponseDto> {
   const response = await apiClient.get(`${BASE_PATH}/clubs`, { params });
   return response.data;
 }

@@ -23,4 +23,3 @@ export function CountrySection({ countryCode, leagues, season }: CountrySectionP
     </section>
   );
 }
-

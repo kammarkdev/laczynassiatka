@@ -21,7 +21,7 @@ export function FavoriteButton({ clubId, isFavorite }: FavoriteButtonProps) {
         await addMutation.mutateAsync(clubId);
         toast.success("Dodano do ulubionych");
       }
-    } catch (error) {
+    } catch {
       toast.error("Wystąpił błąd");
     }
   };
@@ -38,4 +38,3 @@ export function FavoriteButton({ clubId, isFavorite }: FavoriteButtonProps) {
     </Button>
   );
 }
-

@@ -15,9 +15,7 @@ export function AdminProviders({ children }: AdminProvidersProps) {
     <QueryProvider>
       <AuthProvider>
         <Header />
-        <AdminLayoutContent>
-          {children}
-        </AdminLayoutContent>
+        <AdminLayoutContent>{children}</AdminLayoutContent>
         <Footer />
         <Toaster />
       </AuthProvider>

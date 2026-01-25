@@ -7,7 +7,7 @@ export default function Header() {
   // Use useContext directly to avoid throwing error if context is not available
   const authContext = useContext(AuthContext);
   const user = authContext?.user ?? null;
-  const signOut = authContext?.signOut ?? (async () => {});
+  const signOut = authContext?.signOut ?? (() => Promise.resolve());
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
@@ -63,4 +63,3 @@ export default function Header() {
     </header>
   );
 }
-

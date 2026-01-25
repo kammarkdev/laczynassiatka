@@ -26,22 +26,19 @@ export function LeaguesGrid({ season: propSeason }: LeaguesGridProps) {
   }
 
   if (error || !data || data.data.length === 0) {
-    return (
-      <EmptyState
-        title="Brak lig w aktualnym sezonie"
-        description={`Nie znaleziono lig dla sezonu ${season}`}
-      />
-    );
+    return <EmptyState title="Brak lig w aktualnym sezonie" description={`Nie znaleziono lig dla sezonu ${season}`} />;
   }
 
   // Group leagues by country
   const groupedByCountry = new Map<string, typeof data.data>();
   for (const league of data.data) {
     const countryCode = league.country_code;
-    if (!groupedByCountry.has(countryCode)) {
-      groupedByCountry.set(countryCode, []);
+    const existing = groupedByCountry.get(countryCode);
+    if (existing) {
+      existing.push(league);
+    } else {
+      groupedByCountry.set(countryCode, [league]);
     }
-    groupedByCountry.get(countryCode)!.push(league);
   }
 
   return (
@@ -55,4 +52,3 @@ export function LeaguesGrid({ season: propSeason }: LeaguesGridProps) {
     </div>
   );
 }
-

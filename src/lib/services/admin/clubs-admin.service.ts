@@ -9,12 +9,7 @@ export const adminCreateClubCommandSchema = z.object({
   country_code: z.string().length(2),
   city: z.preprocess((val) => (val === "" ? undefined : val), z.string().min(1).max(100).optional()),
   logo_url: z.preprocess((val) => (val === "" ? undefined : val), z.string().url().optional()),
-  founded_year: z
-    .number()
-    .int()
-    .min(1800)
-    .max(new Date().getFullYear())
-    .optional(),
+  founded_year: z.number().int().min(1800).max(new Date().getFullYear()).optional(),
 });
 
 export const adminUpdateClubCommandSchema = adminCreateClubCommandSchema.partial();

@@ -2,10 +2,7 @@ import type { APIContext } from "astro";
 
 import { isAdmin, requireUserId } from "../../../../lib/utils/auth.ts";
 import { errorResponse, jsonResponse } from "../../../../lib/utils/errors.ts";
-import {
-  createCoach,
-  adminCreateCoachCommandSchema,
-} from "../../../../lib/services/admin/coaches-admin.service.ts";
+import { createCoach, adminCreateCoachCommandSchema } from "../../../../lib/services/admin/coaches-admin.service.ts";
 import { listCoaches } from "../../../../lib/services/coaches.service.ts";
 import { paginationSchema } from "../../../../lib/utils/validation.ts";
 

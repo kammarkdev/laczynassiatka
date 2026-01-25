@@ -43,7 +43,7 @@ export function SubmissionReviewCard({ submission }: SubmissionReviewCardProps) 
         command: { status: "accepted" },
       });
       toast.success("Zgłoszenie zostało zaakceptowane");
-    } catch (error) {
+    } catch {
       toast.error("Wystąpił błąd");
     }
   };
@@ -57,7 +57,7 @@ export function SubmissionReviewCard({ submission }: SubmissionReviewCardProps) 
       toast.success("Zgłoszenie zostało odrzucone");
       setShowRejectDialog(false);
       setRejectionReason("");
-    } catch (error) {
+    } catch {
       toast.error("Wystąpił błąd");
     }
   };
@@ -69,7 +69,15 @@ export function SubmissionReviewCard({ submission }: SubmissionReviewCardProps) 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <CardTitle className="text-lg">Zgłoszenie #{submission.id.slice(0, 8)}</CardTitle>
-              <Badge variant={submission.status === "pending" ? "secondary" : submission.status === "accepted" ? "default" : "destructive"}>
+              <Badge
+                variant={
+                  submission.status === "pending"
+                    ? "secondary"
+                    : submission.status === "accepted"
+                      ? "default"
+                      : "destructive"
+                }
+              >
                 {submission.status === "pending" && "Oczekujące"}
                 {submission.status === "accepted" && "Zaakceptowane"}
                 {submission.status === "rejected" && "Odrzucone"}
@@ -77,12 +85,7 @@ export function SubmissionReviewCard({ submission }: SubmissionReviewCardProps) 
             </div>
             {submission.status === "pending" && (
               <div className="flex gap-2">
-                <Button
-                  variant="default"
-                  size="sm"
-                  onClick={handleAccept}
-                  disabled={reviewMutation.isPending}
-                >
+                <Button variant="default" size="sm" onClick={handleAccept} disabled={reviewMutation.isPending}>
                   Akceptuj
                 </Button>
                 <Button
@@ -152,4 +155,3 @@ export function SubmissionReviewCard({ submission }: SubmissionReviewCardProps) 
     </>
   );
 }
-

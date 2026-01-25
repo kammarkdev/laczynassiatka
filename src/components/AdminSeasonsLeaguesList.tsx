@@ -5,14 +5,7 @@ import type { AdminCreateSeasonLeagueCommand, AdminSeasonLeagueDto } from "../ty
 
 import { Button } from "./ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "./ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
@@ -56,7 +49,7 @@ export function AdminSeasonsLeaguesList() {
       });
       toast.success("Powiązanie zostało usunięte");
       setDeleteConfirm({ isOpen: false, item: null });
-    } catch (error) {
+    } catch {
       toast.error("Nie udało się usunąć powiązania");
     }
   };
@@ -107,7 +100,11 @@ export function AdminSeasonsLeaguesList() {
         </Table>
       </div>
 
-      <SeasonLeagueFormDialog isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} onSuccess={() => setIsFormOpen(false)} />
+      <SeasonLeagueFormDialog
+        isOpen={isFormOpen}
+        onClose={() => setIsFormOpen(false)}
+        onSuccess={() => setIsFormOpen(false)}
+      />
 
       <Dialog open={deleteConfirm.isOpen} onOpenChange={(open) => setDeleteConfirm({ isOpen: open, item: null })}>
         <DialogContent>
@@ -196,7 +193,10 @@ function SeasonLeagueFormDialog({
           </div>
           <div className="space-y-2">
             <Label htmlFor="league_id">Liga *</Label>
-            <Select value={formData.league_id} onValueChange={(value) => setFormData({ ...formData, league_id: value })}>
+            <Select
+              value={formData.league_id}
+              onValueChange={(value) => setFormData({ ...formData, league_id: value })}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Wybierz ligę" />
               </SelectTrigger>

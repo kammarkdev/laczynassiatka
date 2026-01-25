@@ -9,13 +9,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],
-      exclude: [
-        "node_modules/",
-        "src/**/*.d.ts",
-        "src/db/database.types.ts",
-        "src/env.d.ts",
-        "**/*.config.{js,ts}",
-      ],
+      exclude: ["node_modules/", "src/**/*.d.ts", "src/db/database.types.ts", "src/env.d.ts", "**/*.config.{js,ts}"],
     },
   },
   resolve: {

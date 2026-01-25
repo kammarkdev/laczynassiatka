@@ -46,11 +46,7 @@ export function SubmissionCard({ submission }: SubmissionCardProps) {
               {submission.status === "rejected" && "Odrzucone"}
             </Badge>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsExpanded(!isExpanded)}
-          >
+          <Button variant="ghost" size="icon" onClick={() => setIsExpanded(!isExpanded)}>
             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </Button>
         </div>
@@ -76,4 +72,3 @@ export function SubmissionCard({ submission }: SubmissionCardProps) {
     </Card>
   );
 }
-

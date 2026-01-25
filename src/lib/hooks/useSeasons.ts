@@ -19,4 +19,3 @@ export function useCurrentSeason() {
     gcTime: 3600000,
   });
 }
-

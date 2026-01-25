@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator } from "@playwright/test";
 
 /**
  * Page Object Model for the Homepage
@@ -9,14 +9,14 @@ export class HomePage {
 
   constructor(page: Page) {
     this.page = page;
-    this.navigation = page.locator('nav');
+    this.navigation = page.locator("nav");
   }
 
   /**
    * Navigate to the homepage
    */
   async goto() {
-    await this.page.goto('/');
+    await this.page.goto("/");
   }
 
   /**

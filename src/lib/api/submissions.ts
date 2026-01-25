@@ -8,9 +8,7 @@ import type {
   ReviewSubmissionResponseDto,
 } from "../../types.ts";
 
-export async function createSubmission(
-  command: CreateSubmissionCommand
-): Promise<CreateSubmissionResponseDto> {
+export async function createSubmission(command: CreateSubmissionCommand): Promise<CreateSubmissionResponseDto> {
   return apiFetch<CreateSubmissionResponseDto>("/submissions", {
     method: "POST",
     body: JSON.stringify(command),
@@ -19,8 +17,8 @@ export async function createSubmission(
 
 export async function fetchMySubmissions(
   status?: string,
-  page: number = 1,
-  pageSize: number = 20
+  page = 1,
+  pageSize = 20
 ): Promise<ListMySubmissionsResponseDto> {
   const params = new URLSearchParams();
   if (status) params.append("status", status);
@@ -31,8 +29,8 @@ export async function fetchMySubmissions(
 
 export async function fetchAdminSubmissions(
   status?: string,
-  page: number = 1,
-  pageSize: number = 20
+  page = 1,
+  pageSize = 20
 ): Promise<ListAdminSubmissionsResponseDto> {
   const params = new URLSearchParams();
   if (status) params.append("status", status);
@@ -50,4 +48,3 @@ export async function reviewSubmission(
     body: JSON.stringify(command),
   });
 }
-

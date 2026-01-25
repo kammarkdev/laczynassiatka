@@ -1,10 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  createSubmission,
-  fetchMySubmissions,
-  fetchAdminSubmissions,
-  reviewSubmission,
-} from "../api/submissions.ts";
+import { createSubmission, fetchMySubmissions, fetchAdminSubmissions, reviewSubmission } from "../api/submissions.ts";
 import type {
   CreateSubmissionCommand,
   CreateSubmissionResponseDto,
@@ -14,11 +9,7 @@ import type {
   ReviewSubmissionResponseDto,
 } from "../../types.ts";
 
-export function useMySubmissions(
-  status?: string,
-  page: number = 1,
-  pageSize: number = 20
-) {
+export function useMySubmissions(status?: string, page = 1, pageSize = 20) {
   return useQuery<ListMySubmissionsResponseDto>({
     queryKey: ["my-submissions", status, page, pageSize],
     queryFn: () => fetchMySubmissions(status, page, pageSize),
@@ -26,11 +17,7 @@ export function useMySubmissions(
   });
 }
 
-export function useAdminSubmissions(
-  status?: string,
-  page: number = 1,
-  pageSize: number = 20
-) {
+export function useAdminSubmissions(status?: string, page = 1, pageSize = 20) {
   return useQuery<ListAdminSubmissionsResponseDto>({
     queryKey: ["admin-submissions", status, page, pageSize],
     queryFn: () => fetchAdminSubmissions(status, page, pageSize),
@@ -50,15 +37,10 @@ export function useCreateSubmission() {
 
 export function useReviewSubmission() {
   const queryClient = useQueryClient();
-  return useMutation<
-    ReviewSubmissionResponseDto,
-    Error,
-    { submissionId: string; command: ReviewSubmissionCommand }
-  >({
+  return useMutation<ReviewSubmissionResponseDto, Error, { submissionId: string; command: ReviewSubmissionCommand }>({
     mutationFn: ({ submissionId, command }) => reviewSubmission(submissionId, command),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-submissions"] });
     },
   });
 }
-

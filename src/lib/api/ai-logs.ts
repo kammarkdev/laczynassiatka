@@ -10,8 +10,8 @@ export interface AiLogsFilters {
 
 export async function fetchAiLogs(
   filters: AiLogsFilters = {},
-  page: number = 1,
-  pageSize: number = 20
+  page = 1,
+  pageSize = 20
 ): Promise<ListAiLogsResponseDto> {
   const params = new URLSearchParams();
   if (filters.action_type) params.append("action_type", filters.action_type);
@@ -22,4 +22,3 @@ export async function fetchAiLogs(
   params.append("page_size", pageSize.toString());
   return apiFetch<ListAiLogsResponseDto>(`/admin/ai/logs?${params.toString()}`);
 }
-

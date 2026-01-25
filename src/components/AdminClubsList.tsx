@@ -1,18 +1,11 @@
 import { useState, useEffect } from "react";
 import { Plus, Edit, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import type { ClubDto, AdminCreateClubCommand, AdminUpdateClubCommand } from "../types";
+import type { ClubDto, AdminCreateClubCommand } from "../types";
 
 import { Button } from "./ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "./ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Skeleton } from "./ui/skeleton";
@@ -29,8 +22,6 @@ export function AdminClubsList() {
   });
 
   const { data, isLoading } = useAdminClubs(page);
-  const createMutation = useCreateClub();
-  const updateMutation = useUpdateClub();
   const deleteMutation = useDeleteClub();
 
   const handleAdd = () => {
@@ -54,7 +45,7 @@ export function AdminClubsList() {
       await deleteMutation.mutateAsync(deleteConfirm.club.id);
       toast.success("Klub został usunięty");
       setDeleteConfirm({ isOpen: false, club: null });
-    } catch (error) {
+    } catch {
       toast.error("Nie udało się usunąć klubu");
     }
   };
@@ -193,7 +184,7 @@ function ClubFormDialog({
         toast.success("Klub został dodany");
       }
       onSuccess();
-    } catch (error) {
+    } catch {
       toast.error("Wystąpił błąd");
     }
   };
@@ -239,7 +230,9 @@ function ClubFormDialog({
                 id="founded_year"
                 type="number"
                 value={formData.founded_year || ""}
-                onChange={(e) => setFormData({ ...formData, founded_year: e.target.value ? Number(e.target.value) : undefined })}
+                onChange={(e) =>
+                  setFormData({ ...formData, founded_year: e.target.value ? Number(e.target.value) : undefined })
+                }
               />
             </div>
             <div className="space-y-2 col-span-2">

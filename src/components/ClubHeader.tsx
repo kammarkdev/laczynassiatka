@@ -49,4 +49,3 @@ export function ClubHeader({ clubId, currentSeason, league }: ClubHeaderProps) {
     </div>
   );
 }
-

@@ -58,7 +58,7 @@ export function SignupForm() {
         }, 300);
       } else if (signUpData?.user) {
         // User created but no session - try to sign in immediately
-        const { data: signInData, error: signInError } = await supabaseClient.auth.signInWithPassword({
+        const { error: signInError } = await supabaseClient.auth.signInWithPassword({
           email: data.email,
           password: data.password,
         });
@@ -76,7 +76,7 @@ export function SignupForm() {
         toast.success("Konto zostało utworzone. Zaloguj się, aby kontynuować.");
         window.location.href = "/login";
       }
-    } catch (error) {
+    } catch {
       toast.error("Wystąpił błąd podczas rejestracji");
     } finally {
       setIsLoading(false);
@@ -89,59 +89,56 @@ export function SignupForm() {
       <div className="w-full max-w-md mx-auto p-6">
         <h1 className="text-2xl font-bold mb-6">Zarejestruj się</h1>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div>
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            type="email"
-            {...register("email")}
-            disabled={isLoading}
-            aria-invalid={errors.email ? "true" : "false"}
-          />
-          {errors.email && <p className="text-sm text-destructive mt-1">{errors.email.message}</p>}
-        </div>
+          <div>
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              {...register("email")}
+              disabled={isLoading}
+              aria-invalid={errors.email ? "true" : "false"}
+            />
+            {errors.email && <p className="text-sm text-destructive mt-1">{errors.email.message}</p>}
+          </div>
 
-        <div>
-          <Label htmlFor="password">Hasło</Label>
-          <Input
-            id="password"
-            type="password"
-            {...register("password")}
-            disabled={isLoading}
-            aria-invalid={errors.password ? "true" : "false"}
-          />
-          {errors.password && (
-            <p className="text-sm text-destructive mt-1">{errors.password.message}</p>
-          )}
-        </div>
+          <div>
+            <Label htmlFor="password">Hasło</Label>
+            <Input
+              id="password"
+              type="password"
+              {...register("password")}
+              disabled={isLoading}
+              aria-invalid={errors.password ? "true" : "false"}
+            />
+            {errors.password && <p className="text-sm text-destructive mt-1">{errors.password.message}</p>}
+          </div>
 
-        <div>
-          <Label htmlFor="confirmPassword">Potwierdź hasło</Label>
-          <Input
-            id="confirmPassword"
-            type="password"
-            {...register("confirmPassword")}
-            disabled={isLoading}
-            aria-invalid={errors.confirmPassword ? "true" : "false"}
-          />
-          {errors.confirmPassword && (
-            <p className="text-sm text-destructive mt-1">{errors.confirmPassword.message}</p>
-          )}
-        </div>
+          <div>
+            <Label htmlFor="confirmPassword">Potwierdź hasło</Label>
+            <Input
+              id="confirmPassword"
+              type="password"
+              {...register("confirmPassword")}
+              disabled={isLoading}
+              aria-invalid={errors.confirmPassword ? "true" : "false"}
+            />
+            {errors.confirmPassword && (
+              <p className="text-sm text-destructive mt-1">{errors.confirmPassword.message}</p>
+            )}
+          </div>
 
-        <Button type="submit" className="w-full" disabled={isLoading}>
-          {isLoading ? "Rejestracja..." : "Zarejestruj się"}
-        </Button>
+          <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading ? "Rejestracja..." : "Zarejestruj się"}
+          </Button>
 
-        <div className="text-center text-sm">
-          <span className="text-muted-foreground">Masz już konto? </span>
-          <a href="/login" className="text-primary hover:underline">
-            Zaloguj się
-          </a>
-        </div>
-      </form>
-    </div>
+          <div className="text-center text-sm">
+            <span className="text-muted-foreground">Masz już konto? </span>
+            <a href="/login" className="text-primary hover:underline">
+              Zaloguj się
+            </a>
+          </div>
+        </form>
+      </div>
     </>
   );
 }
-

@@ -1,24 +1,11 @@
 import { useState, useEffect } from "react";
 import { Plus, Edit, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import type {
-  PlayerDto,
-  AdminCreatePlayerCommand,
-  AdminUpdatePlayerCommand,
-  AdminPlayerDetailDto,
-  AdminPlayerSeasonInput,
-} from "../types";
+import type { PlayerDto, AdminCreatePlayerCommand, AdminPlayerSeasonInput } from "../types";
 
 import { Button } from "./ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "./ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
@@ -78,7 +65,7 @@ export function AdminPlayersList() {
       await deleteMutation.mutateAsync(deleteConfirm.player.id);
       toast.success("Zawodnik został usunięty");
       setDeleteConfirm({ isOpen: false, player: null });
-    } catch (error) {
+    } catch {
       toast.error("Nie udało się usunąć zawodnika");
     }
   };
@@ -228,8 +215,8 @@ function PlayerFormDialog({
               club_in_season: s.club_in_season,
             })),
           });
-        } catch (error) {
-          console.error('Failed to fetch player details:', error);
+        } catch {
+          // Silently handle fetch errors
         }
       };
       fetchPlayerDetails();
@@ -275,7 +262,11 @@ function PlayerFormDialog({
     setFormData({ ...formData, seasons: newSeasons });
   };
 
-  const handleSeasonChange = (index: number, field: keyof AdminPlayerSeasonInput, value: any) => {
+  const handleSeasonChange = (
+    index: number,
+    field: keyof AdminPlayerSeasonInput,
+    value: string | number | boolean | undefined
+  ) => {
     const newSeasons = [...(formData.seasons || [])];
     newSeasons[index] = { ...newSeasons[index], [field]: value };
     setFormData({ ...formData, seasons: newSeasons });
@@ -293,7 +284,7 @@ function PlayerFormDialog({
         toast.success("Zawodnik został dodany");
       }
       onSuccess();
-    } catch (error) {
+    } catch {
       toast.error("Wystąpił błąd");
     }
   };
@@ -339,7 +330,10 @@ function PlayerFormDialog({
               </div>
               <div className="space-y-2">
                 <Label htmlFor="position">Pozycja *</Label>
-                <Select value={formData.position} onValueChange={(value: any) => setFormData({ ...formData, position: value })}>
+                <Select
+                  value={formData.position}
+                  onValueChange={(value: string) => setFormData({ ...formData, position: value })}
+                >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -367,7 +361,9 @@ function PlayerFormDialog({
                   id="height"
                   type="number"
                   value={formData.height || ""}
-                  onChange={(e) => setFormData({ ...formData, height: e.target.value ? Number(e.target.value) : undefined })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, height: e.target.value ? Number(e.target.value) : undefined })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -376,7 +372,9 @@ function PlayerFormDialog({
                   id="weight"
                   type="number"
                   value={formData.weight || ""}
-                  onChange={(e) => setFormData({ ...formData, weight: e.target.value ? Number(e.target.value) : undefined })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, weight: e.target.value ? Number(e.target.value) : undefined })
+                  }
                 />
               </div>
               <div className="space-y-2">
@@ -458,7 +456,11 @@ function PlayerFormDialog({
                           type="number"
                           value={season.jersey_number || ""}
                           onChange={(e) =>
-                            handleSeasonChange(index, "jersey_number", e.target.value ? Number(e.target.value) : undefined)
+                            handleSeasonChange(
+                              index,
+                              "jersey_number",
+                              e.target.value ? Number(e.target.value) : undefined
+                            )
                           }
                           min={1}
                           max={99}

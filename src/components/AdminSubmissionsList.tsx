@@ -1,15 +1,9 @@
 import { useState } from "react";
-import { useAdminSubmissions, useReviewSubmission } from "../lib/hooks/useSubmissions";
+import { useAdminSubmissions } from "../lib/hooks/useSubmissions";
 import { SubmissionReviewCard } from "./SubmissionReviewCard";
 import { EmptyState } from "./EmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Pagination } from "@/components/ui/pagination";
 
 export function AdminSubmissionsList() {
@@ -76,4 +70,3 @@ export function AdminSubmissionsList() {
     </div>
   );
 }
-

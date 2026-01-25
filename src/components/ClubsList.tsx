@@ -71,4 +71,3 @@ export function ClubsList({ leagueId, season: propSeason }: ClubsListProps) {
     </div>
   );
 }
-

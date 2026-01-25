@@ -24,4 +24,3 @@ export function LeagueCard({ league, season }: LeagueCardProps) {
     </a>
   );
 }
-

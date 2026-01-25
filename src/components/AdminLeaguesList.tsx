@@ -1,18 +1,11 @@
 import { useState, useEffect } from "react";
 import { Plus, Edit, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import type { LeagueRow, AdminCreateLeagueCommand, AdminUpdateLeagueCommand } from "../types";
+import type { LeagueRow, AdminCreateLeagueCommand } from "../types";
 
 import { Button } from "./ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "./ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Skeleton } from "./ui/skeleton";
@@ -28,8 +21,6 @@ export function AdminLeaguesList() {
   });
 
   const { data, isLoading } = useAdminLeagues();
-  const createMutation = useCreateLeague();
-  const updateMutation = useUpdateLeague();
   const deleteMutation = useDeleteLeague();
 
   const handleAdd = () => {
@@ -53,7 +44,7 @@ export function AdminLeaguesList() {
       await deleteMutation.mutateAsync(deleteConfirm.league.id);
       toast.success("Liga została usunięta");
       setDeleteConfirm({ isOpen: false, league: null });
-    } catch (error) {
+    } catch {
       toast.error("Nie udało się usunąć ligi");
     }
   };
@@ -179,7 +170,7 @@ function LeagueFormDialog({
         toast.success("Liga została dodana");
       }
       onSuccess();
-    } catch (error) {
+    } catch {
       toast.error("Wystąpił błąd");
     }
   };

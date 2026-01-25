@@ -19,4 +19,3 @@ export function StaffSection({ staff }: StaffSectionProps) {
     </section>
   );
 }
-

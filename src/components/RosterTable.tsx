@@ -1,13 +1,7 @@
 import { useState } from "react";
 import type { ClubRosterPlayerDto } from "../../types.ts";
 import { RosterTableRow } from "./RosterTableRow";
-import {
-  Table,
-  TableBody,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ArrowUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -73,46 +67,26 @@ export function RosterTable({ players, onPlayerClick }: RosterTableProps) {
         <TableHeader>
           <TableRow>
             <TableHead>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleSort("jersey_number")}
-                className="h-8"
-              >
+              <Button variant="ghost" size="sm" onClick={() => handleSort("jersey_number")} className="h-8">
                 Nr
                 <ArrowUpDown className="ml-2 h-4 w-4" />
               </Button>
             </TableHead>
             <TableHead>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleSort("surname")}
-                className="h-8"
-              >
+              <Button variant="ghost" size="sm" onClick={() => handleSort("surname")} className="h-8">
                 Zawodnik
                 <ArrowUpDown className="ml-2 h-4 w-4" />
               </Button>
             </TableHead>
             <TableHead>Data urodzenia</TableHead>
             <TableHead>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleSort("height")}
-                className="h-8"
-              >
+              <Button variant="ghost" size="sm" onClick={() => handleSort("height")} className="h-8">
                 Wzrost
                 <ArrowUpDown className="ml-2 h-4 w-4" />
               </Button>
             </TableHead>
             <TableHead>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleSort("weight")}
-                className="h-8"
-              >
+              <Button variant="ghost" size="sm" onClick={() => handleSort("weight")} className="h-8">
                 Waga
                 <ArrowUpDown className="ml-2 h-4 w-4" />
               </Button>
@@ -121,12 +95,7 @@ export function RosterTable({ players, onPlayerClick }: RosterTableProps) {
             <TableHead>Zasięg bloku</TableHead>
             <TableHead>Kraj</TableHead>
             <TableHead>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleSort("position")}
-                className="h-8"
-              >
+              <Button variant="ghost" size="sm" onClick={() => handleSort("position")} className="h-8">
                 Pozycja
                 <ArrowUpDown className="ml-2 h-4 w-4" />
               </Button>
@@ -135,15 +104,10 @@ export function RosterTable({ players, onPlayerClick }: RosterTableProps) {
         </TableHeader>
         <TableBody>
           {sortedPlayers.map((player) => (
-            <RosterTableRow
-              key={player.player_id}
-              player={player}
-              onPlayerClick={onPlayerClick}
-            />
+            <RosterTableRow key={player.player_id} player={player} onPlayerClick={onPlayerClick} />
           ))}
         </TableBody>
       </Table>
     </div>
   );
 }
-

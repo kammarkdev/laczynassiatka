@@ -4,13 +4,7 @@ import { SubmissionCard } from "./SubmissionCard";
 import { EmptyState } from "./EmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Breadcrumbs } from "./Breadcrumbs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Pagination } from "@/components/ui/pagination";
 
 export function MySubmissionsList() {
@@ -40,10 +34,7 @@ export function MySubmissionsList() {
             { label: "Moje zgłoszenia", href: "/my-submissions" },
           ]}
         />
-        <EmptyState
-          title="Brak zgłoszeń"
-          description="Nie masz jeszcze żadnych zgłoszeń."
-        />
+        <EmptyState title="Brak zgłoszeń" description="Nie masz jeszcze żadnych zgłoszeń." />
       </div>
     );
   }
@@ -58,7 +49,10 @@ export function MySubmissionsList() {
       />
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold">Moje zgłoszenia</h1>
-        <Select value={statusFilter || "all"} onValueChange={(value) => setStatusFilter(value === "all" ? undefined : value)}>
+        <Select
+          value={statusFilter || "all"}
+          onValueChange={(value) => setStatusFilter(value === "all" ? undefined : value)}
+        >
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Filtruj status" />
           </SelectTrigger>
@@ -89,4 +83,3 @@ export function MySubmissionsList() {
     </div>
   );
 }
-

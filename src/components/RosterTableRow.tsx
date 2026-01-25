@@ -45,4 +45,3 @@ export function RosterTableRow({ player, onPlayerClick }: RosterTableRowProps) {
     </TableRow>
   );
 }
-

@@ -8,4 +8,3 @@ const returnUrl = Astro.url.searchParams.get("returnUrl") || undefined;
 <AuthLayout>
   <LoginForm returnUrl={returnUrl} client:only="react" />
 </AuthLayout>
-

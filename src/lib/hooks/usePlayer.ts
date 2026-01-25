@@ -1,9 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchPlayer, fetchPlayerHistory } from "../api/players.ts";
-import type {
-  GetPlayerResponseDto,
-  PlayerHistoryResponseDto,
-} from "../../types.ts";
+import type { GetPlayerResponseDto, PlayerHistoryResponseDto } from "../../types.ts";
 
 export function usePlayer(playerId: string) {
   return useQuery<GetPlayerResponseDto>({
@@ -21,4 +18,3 @@ export function usePlayerHistory(playerId: string) {
     enabled: !!playerId,
   });
 }
-

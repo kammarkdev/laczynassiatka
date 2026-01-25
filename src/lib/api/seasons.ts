@@ -10,4 +10,3 @@ export async function fetchCurrentSeason(): Promise<string> {
 export async function fetchSeasons(): Promise<ListSeasonsResponseDto> {
   return apiFetch<ListSeasonsResponseDto>("/seasons");
 }
-

@@ -25,4 +25,3 @@ export function PlayerHistoryTimeline({ history }: PlayerHistoryTimelineProps) {
     </div>
   );
 }
-

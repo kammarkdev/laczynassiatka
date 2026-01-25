@@ -3,13 +3,7 @@ import { useAiLogs } from "../lib/hooks/useAiLogs";
 import { AiLogCard } from "./AiLogCard";
 import { EmptyState } from "./EmptyState";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Pagination } from "@/components/ui/pagination";
@@ -51,9 +45,7 @@ export function AiLogsList() {
             <Label htmlFor="actionType">Typ działania</Label>
             <Select
               value={filters.action_type || "all"}
-              onValueChange={(value) =>
-                setFilters({ ...filters, action_type: value === "all" ? undefined : value })
-              }
+              onValueChange={(value) => setFilters({ ...filters, action_type: value === "all" ? undefined : value })}
             >
               <SelectTrigger id="actionType">
                 <SelectValue placeholder="Wszystkie" />
@@ -72,9 +64,7 @@ export function AiLogsList() {
             <Label htmlFor="resultStatus">Status wyniku</Label>
             <Select
               value={filters.result_status || "all"}
-              onValueChange={(value) =>
-                setFilters({ ...filters, result_status: value === "all" ? undefined : value })
-              }
+              onValueChange={(value) => setFilters({ ...filters, result_status: value === "all" ? undefined : value })}
             >
               <SelectTrigger id="resultStatus">
                 <SelectValue placeholder="Wszystkie" />
@@ -138,4 +128,3 @@ export function AiLogsList() {
     </div>
   );
 }
-

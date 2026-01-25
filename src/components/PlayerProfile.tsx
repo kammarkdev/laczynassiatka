@@ -47,8 +47,8 @@ export function PlayerProfile({ player }: PlayerProfileProps) {
           </CardHeader>
           <CardContent className="space-y-2">
             <div>
-              <span className="text-muted-foreground">Data urodzenia:</span>{" "}
-              {formatDate(player.birthday)} {age !== null && `(${age} lat)`}
+              <span className="text-muted-foreground">Data urodzenia:</span> {formatDate(player.birthday)}{" "}
+              {age !== null && `(${age} lat)`}
             </div>
             <div>
               <span className="text-muted-foreground">Pozycja:</span> {getPositionName(player.position)}
@@ -62,12 +62,10 @@ export function PlayerProfile({ player }: PlayerProfileProps) {
           </CardHeader>
           <CardContent className="space-y-2">
             <div>
-              <span className="text-muted-foreground">Wzrost:</span>{" "}
-              {player.height ? `${player.height} cm` : "—"}
+              <span className="text-muted-foreground">Wzrost:</span> {player.height ? `${player.height} cm` : "—"}
             </div>
             <div>
-              <span className="text-muted-foreground">Waga:</span>{" "}
-              {player.weight ? `${player.weight} kg` : "—"}
+              <span className="text-muted-foreground">Waga:</span> {player.weight ? `${player.weight} kg` : "—"}
             </div>
           </CardContent>
         </Card>
@@ -91,4 +89,3 @@ export function PlayerProfile({ player }: PlayerProfileProps) {
     </div>
   );
 }
-

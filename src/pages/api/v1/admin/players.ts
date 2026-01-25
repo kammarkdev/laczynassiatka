@@ -2,10 +2,7 @@ import type { APIContext } from "astro";
 
 import { isAdmin, requireUserId } from "../../../../lib/utils/auth.ts";
 import { errorResponse, jsonResponse } from "../../../../lib/utils/errors.ts";
-import {
-  createPlayer,
-  adminCreatePlayerCommandSchema,
-} from "../../../../lib/services/admin/players-admin.service.ts";
+import { createPlayer, adminCreatePlayerCommandSchema } from "../../../../lib/services/admin/players-admin.service.ts";
 import { listPlayers, listPlayersQuerySchema } from "../../../../lib/services/players.service.ts";
 
 export const prerender = false;

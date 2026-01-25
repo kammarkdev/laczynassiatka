@@ -172,12 +172,12 @@ export async function reviewSubmission(
   };
 }
 
-async function processApprovedSubmission(supabase: SupabaseClient, submissionData: any): Promise<void> {
+async function processApprovedSubmission(supabase: SupabaseClient, submissionData: unknown): Promise<void> {
   const data = submissionData as {
     club: { name: string; country_code: string };
     season: string;
     league?: string;
-    players: Array<{ name: string; surname: string; position: string; jersey_number?: number | null }>;
+    players: { name: string; surname: string; position: string; jersey_number?: number | null }[];
   };
 
   // 1. Find or create club
@@ -204,11 +204,7 @@ async function processApprovedSubmission(supabase: SupabaseClient, submissionDat
   // 2. Find or create league (if provided)
   let leagueId: string | null = null;
   if (data.league) {
-    const { data: existingLeague } = await supabase
-      .from("leagues")
-      .select("id")
-      .eq("name", data.league)
-      .maybeSingle();
+    const { data: existingLeague } = await supabase.from("leagues").select("id").eq("name", data.league).maybeSingle();
 
     if (existingLeague) {
       leagueId = existingLeague.id;
@@ -271,4 +267,3 @@ async function processApprovedSubmission(supabase: SupabaseClient, submissionDat
       .select();
   }
 }
-

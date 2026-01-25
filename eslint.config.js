@@ -56,6 +56,23 @@ const reactConfig = tseslint.config({
   },
 });
 
+const scriptsConfig = tseslint.config({
+  files: ["scripts/**/*.{js,mjs}"],
+  languageOptions: {
+    globals: {
+      process: true,
+      console: true,
+      Buffer: true,
+      __dirname: true,
+      __filename: true,
+    },
+  },
+  rules: {
+    "no-console": "off",
+    "@typescript-eslint/no-unused-vars": "off",
+  },
+});
+
 export default tseslint.config(
   includeIgnoreFile(gitignorePath),
   {
@@ -67,6 +84,7 @@ export default tseslint.config(
   baseConfig,
   jsxA11yConfig,
   reactConfig,
+  scriptsConfig,
   eslintPluginAstro.configs["flat/recommended"],
   eslintPluginPrettier
 );

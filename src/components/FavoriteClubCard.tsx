@@ -19,7 +19,7 @@ export function FavoriteClubCard({ club }: FavoriteClubCardProps) {
     try {
       await removeMutation.mutateAsync(club.club_id);
       toast.success("Usunięto z ulubionych");
-    } catch (error) {
+    } catch {
       toast.error("Wystąpił błąd");
     }
   };
@@ -50,4 +50,3 @@ export function FavoriteClubCard({ club }: FavoriteClubCardProps) {
     </Card>
   );
 }
-

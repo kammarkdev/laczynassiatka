@@ -1,9 +1,5 @@
 import { apiFetch } from "./client.ts";
-import type {
-  AddFavoriteClubCommand,
-  FavoriteClubDto,
-  ListMyFavoriteClubsResponseDto,
-} from "../../types.ts";
+import type { AddFavoriteClubCommand, FavoriteClubDto, ListMyFavoriteClubsResponseDto } from "../../types.ts";
 
 export async function fetchFavoriteClubs(): Promise<ListMyFavoriteClubsResponseDto> {
   return apiFetch<ListMyFavoriteClubsResponseDto>("/me/favorite-clubs");
@@ -22,4 +18,3 @@ export async function removeFavoriteClub(clubId: string): Promise<void> {
     method: "DELETE",
   });
 }
-

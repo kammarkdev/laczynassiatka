@@ -18,4 +18,3 @@ export function Error404() {
     </div>
   );
 }
-

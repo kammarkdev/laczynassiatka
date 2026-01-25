@@ -30,10 +30,7 @@ export function ClubRosterView({ clubId, season: propSeason }: ClubRosterViewPro
   if (error || !data) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <EmptyState
-          title="Brak składu dla sezonu"
-          description={`Klub nie ma składu dla sezonu ${season}`}
-        />
+        <EmptyState title="Brak składu dla sezonu" description={`Klub nie ma składu dla sezonu ${season}`} />
       </div>
     );
   }
@@ -72,4 +69,3 @@ export function ClubRosterView({ clubId, season: propSeason }: ClubRosterViewPro
     </>
   );
 }
-

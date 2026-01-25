@@ -42,17 +42,9 @@ export function AiLogCard({ log }: AiLogCardProps) {
             <CardTitle className="text-lg">{log.action_type}</CardTitle>
             <Badge variant={getStatusBadgeVariant(log.result_status)}>{log.result_status}</Badge>
             <span className="text-sm text-muted-foreground">{formatDate(log.created_at)}</span>
-            {log.execution_time_ms && (
-              <span className="text-sm text-muted-foreground">
-                {log.execution_time_ms}ms
-              </span>
-            )}
+            {log.execution_time_ms && <span className="text-sm text-muted-foreground">{log.execution_time_ms}ms</span>}
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsExpanded(!isExpanded)}
-          >
+          <Button variant="ghost" size="icon" onClick={() => setIsExpanded(!isExpanded)}>
             {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </Button>
         </div>
@@ -77,4 +69,3 @@ export function AiLogCard({ log }: AiLogCardProps) {
     </Card>
   );
 }
-

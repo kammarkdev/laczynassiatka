@@ -14,9 +14,7 @@ export function AppProviders({ children }: AppProvidersProps) {
     <QueryProvider>
       <AuthProvider>
         <Header />
-        <main className="min-h-screen">
-          {children}
-        </main>
+        <main className="min-h-screen">{children}</main>
         <Footer />
         <Toaster />
       </AuthProvider>

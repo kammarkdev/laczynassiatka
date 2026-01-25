@@ -68,4 +68,3 @@ export function RosterCard({ player, onPlayerClick }: RosterCardProps) {
     </Card>
   );
 }
-

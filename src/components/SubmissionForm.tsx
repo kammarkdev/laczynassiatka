@@ -16,7 +16,7 @@ export function SubmissionForm() {
       const parsed = JSON.parse(jsonInput);
       setJsonInput(JSON.stringify(parsed, null, 2));
       setJsonError(null);
-    } catch (error) {
+    } catch {
       setJsonError("Nieprawidłowy format JSON");
     }
   };
@@ -31,7 +31,7 @@ export function SubmissionForm() {
       }
       setJsonError(null);
       return true;
-    } catch (error) {
+    } catch {
       setJsonError("Nieprawidłowy format JSON");
       return false;
     }
@@ -50,8 +50,9 @@ export function SubmissionForm() {
       });
       toast.success("Zgłoszenie zostało wysłane");
       window.location.href = "/my-submissions";
-    } catch (error: any) {
-      if (error.message?.includes("429")) {
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      if (errorMessage.includes("429")) {
         toast.error("Przekroczono limit zgłoszeń (10 dziennie)");
       } else {
         toast.error("Wystąpił błąd podczas wysyłania zgłoszenia");
@@ -127,4 +128,3 @@ export function SubmissionForm() {
     </div>
   );
 }
-
