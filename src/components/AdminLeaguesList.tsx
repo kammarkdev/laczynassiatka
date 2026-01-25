@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Edit, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { LeagueRow, AdminCreateLeagueCommand, AdminUpdateLeagueCommand } from "../types";
@@ -146,9 +146,23 @@ function LeagueFormDialog({
   onSuccess: () => void;
 }) {
   const [formData, setFormData] = useState<AdminCreateLeagueCommand>({
-    name: league?.name || "",
-    country_code: league?.country_code || "",
+    name: "",
+    country_code: "",
   });
+
+  useEffect(() => {
+    if (league) {
+      setFormData({
+        name: league.name,
+        country_code: league.country_code,
+      });
+    } else {
+      setFormData({
+        name: "",
+        country_code: "",
+      });
+    }
+  }, [league]);
 
   const createMutation = useCreateLeague();
   const updateMutation = useUpdateLeague();

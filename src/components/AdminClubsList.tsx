@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Edit, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { ClubDto, AdminCreateClubCommand, AdminUpdateClubCommand } from "../types";
@@ -151,12 +151,32 @@ function ClubFormDialog({
   onSuccess: () => void;
 }) {
   const [formData, setFormData] = useState<AdminCreateClubCommand>({
-    name: club?.name || "",
-    country_code: club?.country_code || "",
-    city: club?.city || "",
-    logo_url: club?.logo_url || "",
-    founded_year: club?.founded_year || undefined,
+    name: "",
+    country_code: "",
+    city: "",
+    logo_url: "",
+    founded_year: undefined,
   });
+
+  useEffect(() => {
+    if (club) {
+      setFormData({
+        name: club.name,
+        country_code: club.country_code,
+        city: club.city || "",
+        logo_url: club.logo_url || "",
+        founded_year: club.founded_year || undefined,
+      });
+    } else {
+      setFormData({
+        name: "",
+        country_code: "",
+        city: "",
+        logo_url: "",
+        founded_year: undefined,
+      });
+    }
+  }, [club]);
 
   const createMutation = useCreateClub();
   const updateMutation = useUpdateClub();

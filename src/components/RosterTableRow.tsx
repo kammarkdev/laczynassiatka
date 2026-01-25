@@ -1,6 +1,7 @@
 import type { ClubRosterPlayerDto } from "../../types.ts";
 import { CountryFlag } from "./CountryFlag";
 import { TableCell, TableRow } from "@/components/ui/table";
+import { getPositionName } from "../lib/utils/positions";
 
 interface RosterTableRowProps {
   player: ClubRosterPlayerDto;
@@ -40,7 +41,7 @@ export function RosterTableRow({ player, onPlayerClick }: RosterTableRowProps) {
       <TableCell>
         <CountryFlag countryCode={player.country_code} size={20} />
       </TableCell>
-      <TableCell>{player.position}</TableCell>
+      <TableCell>{getPositionName(player.position)}</TableCell>
     </TableRow>
   );
 }

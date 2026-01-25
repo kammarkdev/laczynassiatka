@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Edit, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import type {
@@ -26,18 +26,18 @@ import { Skeleton } from "./ui/skeleton";
 
 import {
   useAdminCoaches,
-  useAdminCoach,
   useCreateCoach,
   useUpdateCoach,
   useDeleteCoach,
   useAdminClubs,
   useCoachRoles,
 } from "../lib/hooks/useAdminData";
+import { adminGetCoach } from "../lib/api/admin";
 
 export function AdminCoachesList() {
   const [page] = useState(1);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingCoachId, setEditingCoachId] = useState<string | null>(null);
+  const [editingCoach, setEditingCoach] = useState<CoachDto | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<{ isOpen: boolean; coach: CoachDto | null }>({
     isOpen: false,
     coach: null,
@@ -47,12 +47,12 @@ export function AdminCoachesList() {
   const deleteMutation = useDeleteCoach();
 
   const handleAdd = () => {
-    setEditingCoachId(null);
+    setEditingCoach(null);
     setIsFormOpen(true);
   };
 
   const handleEdit = (coach: CoachDto) => {
-    setEditingCoachId(coach.id);
+    setEditingCoach(coach);
     setIsFormOpen(true);
   };
 
@@ -128,12 +128,12 @@ export function AdminCoachesList() {
           isOpen={isFormOpen}
           onClose={() => {
             setIsFormOpen(false);
-            setEditingCoachId(null);
+            setEditingCoach(null);
           }}
-          coachId={editingCoachId}
+          coach={editingCoach}
           onSuccess={() => {
             setIsFormOpen(false);
-            setEditingCoachId(null);
+            setEditingCoach(null);
           }}
         />
       )}
@@ -167,15 +167,14 @@ export function AdminCoachesList() {
 function CoachFormDialog({
   isOpen,
   onClose,
-  coachId,
+  coach,
   onSuccess,
 }: {
   isOpen: boolean;
   onClose: () => void;
-  coachId: string | null;
+  coach: CoachDto | null;
   onSuccess: () => void;
 }) {
-  const { data: coachDetail } = useAdminCoach(coachId);
   const { data: clubsData } = useAdminClubs(1);
   const { data: rolesData } = useCoachRoles();
 
@@ -188,24 +187,43 @@ function CoachFormDialog({
     seasons: [],
   });
 
-  // Load data when editing
-  useState(() => {
-    if (coachDetail) {
+  // Load data when editing or reset for new
+  useEffect(() => {
+    if (coach) {
+      // For editing, we need to fetch full details with seasons
+      const fetchCoachDetails = async () => {
+        try {
+          const details = await adminGetCoach(coach.id);
+          setFormData({
+            name: details.name,
+            surname: details.surname,
+            country_code: details.country_code,
+            birthday: details.birthday || undefined,
+            player_id: details.player_id || undefined,
+            seasons: details.seasons.map((s) => ({
+              season: s.season,
+              club_id: s.club_id,
+              role: s.role,
+              club_in_season: s.club_in_season,
+            })),
+          });
+        } catch (error) {
+          console.error('Failed to fetch coach details:', error);
+        }
+      };
+      fetchCoachDetails();
+    } else {
+      // Reset form for new coach
       setFormData({
-        name: coachDetail.name,
-        surname: coachDetail.surname,
-        country_code: coachDetail.country_code,
-        birthday: coachDetail.birthday || undefined,
-        player_id: coachDetail.player_id || undefined,
-        seasons: coachDetail.seasons.map((s) => ({
-          season: s.season,
-          club_id: s.club_id,
-          role: s.role,
-          club_in_season: s.club_in_season,
-        })),
+        name: "",
+        surname: "",
+        country_code: "",
+        birthday: undefined,
+        player_id: undefined,
+        seasons: [],
       });
     }
-  });
+  }, [coach]);
 
   const createMutation = useCreateCoach();
   const updateMutation = useUpdateCoach();
@@ -241,8 +259,8 @@ function CoachFormDialog({
     e.preventDefault();
 
     try {
-      if (coachId) {
-        await updateMutation.mutateAsync({ coachId, command: formData });
+      if (coach) {
+        await updateMutation.mutateAsync({ coachId: coach.id, command: formData });
         toast.success("Trener został zaktualizowany");
       } else {
         await createMutation.mutateAsync(formData);
@@ -258,7 +276,7 @@ function CoachFormDialog({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{coachId ? "Edytuj trenera" : "Dodaj trenera"}</DialogTitle>
+          <DialogTitle>{coach ? "Edytuj trenera" : "Dodaj trenera"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Basic data */}
@@ -395,7 +413,7 @@ function CoachFormDialog({
               Anuluj
             </Button>
             <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
-              {coachId ? "Zapisz" : "Dodaj"}
+              {coach ? "Zapisz" : "Dodaj"}
             </Button>
           </DialogFooter>
         </form>

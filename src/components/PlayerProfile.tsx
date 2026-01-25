@@ -1,6 +1,7 @@
 import type { PlayerDto } from "../../types.ts";
 import { CountryFlag } from "./CountryFlag";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getPositionName } from "../lib/utils/positions";
 
 interface PlayerProfileProps {
   player: PlayerDto;
@@ -50,7 +51,7 @@ export function PlayerProfile({ player }: PlayerProfileProps) {
               {formatDate(player.birthday)} {age !== null && `(${age} lat)`}
             </div>
             <div>
-              <span className="text-muted-foreground">Pozycja:</span> {player.position}
+              <span className="text-muted-foreground">Pozycja:</span> {getPositionName(player.position)}
             </div>
           </CardContent>
         </Card>

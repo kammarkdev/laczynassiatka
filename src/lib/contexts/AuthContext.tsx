@@ -18,7 +18,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Get initial session
     supabaseClient.auth.getSession().then(({ data: { session } }) => {
-      console.log('[AuthContext] Initial session:', session?.user?.email || 'no user');
       setUser(session?.user ?? null);
       setLoading(false);
     });
@@ -27,7 +26,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = supabaseClient.auth.onAuthStateChange((event, session) => {
-      console.log('[AuthContext] Auth state change:', event, session?.user?.email || 'no user');
       setUser(session?.user ?? null);
       setLoading(false);
     });

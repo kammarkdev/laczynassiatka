@@ -1,8 +1,8 @@
 import type { APIContext } from "astro";
 import { z } from "zod";
 
-import { getPlayerHistory } from "../../../../lib/services/players.service.ts";
-import { errorResponse, jsonResponse } from "../../../../lib/utils/errors.ts";
+import { getPlayerHistory } from "../../../../../lib/services/players.service.ts";
+import { errorResponse, jsonResponse } from "../../../../../lib/utils/errors.ts";
 
 export const prerender = false;
 

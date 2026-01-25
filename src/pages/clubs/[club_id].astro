@@ -1,6 +1,6 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
-import { ClubRosterView } from "../../components/ClubRosterView";
+import { ClubRosterViewWrapper } from "../../components/pages/ClubRosterViewWrapper";
 
 const { club_id } = Astro.params;
 const season = Astro.url.searchParams.get("season") || undefined;
@@ -13,6 +13,6 @@ if (!club_id || !uuidRegex.test(club_id)) {
 ---
 
 <MainLayout>
-  <ClubRosterView clubId={club_id} season={season} />
+  <ClubRosterViewWrapper clubId={club_id} season={season} client:only="react" />
 </MainLayout>
 

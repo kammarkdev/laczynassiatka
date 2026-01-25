@@ -1,0 +1,16 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import { CoachViewWrapper } from "../../components/pages/CoachViewWrapper";
+
+const { coach_id } = Astro.params;
+
+// Validate UUID
+const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+if (!coach_id || !uuidRegex.test(coach_id)) {
+  return Astro.redirect("/404");
+}
+---
+
+<MainLayout>
+  <CoachViewWrapper coachId={coach_id} client:only="react" />
+</MainLayout>

@@ -10,8 +10,6 @@ export default function Header() {
   const signOut = authContext?.signOut ?? (async () => {});
   const [isAdmin, setIsAdmin] = useState(false);
 
-  console.log('[Header] Rendering with user:', user?.email || 'no user');
-
   useEffect(() => {
     async function checkAdmin() {
       if (!user) {

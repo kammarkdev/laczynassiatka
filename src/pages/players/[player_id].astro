@@ -1,6 +1,6 @@
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
-import { PlayerView } from "../../components/PlayerView";
+import { PlayerViewWrapper } from "../../components/pages/PlayerViewWrapper";
 
 const { player_id } = Astro.params;
 
@@ -12,6 +12,6 @@ if (!player_id || !uuidRegex.test(player_id)) {
 ---
 
 <MainLayout>
-  <PlayerView playerId={player_id} />
+  <PlayerViewWrapper playerId={player_id} client:only="react" />
 </MainLayout>
 

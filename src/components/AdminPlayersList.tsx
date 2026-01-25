@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus, Edit, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import type {
@@ -26,12 +26,12 @@ import { Skeleton } from "./ui/skeleton";
 
 import {
   useAdminPlayers,
-  useAdminPlayer,
   useCreatePlayer,
   useUpdatePlayer,
   useDeletePlayer,
   useAdminClubs,
 } from "../lib/hooks/useAdminData";
+import { adminGetPlayer } from "../lib/api/admin";
 
 const POSITIONS = [
   { value: "setter", label: "Rozgrywający" },
@@ -48,7 +48,7 @@ const POSITIONS = [
 export function AdminPlayersList() {
   const [page] = useState(1);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingPlayerId, setEditingPlayerId] = useState<string | null>(null);
+  const [editingPlayer, setEditingPlayer] = useState<PlayerDto | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<{ isOpen: boolean; player: PlayerDto | null }>({
     isOpen: false,
     player: null,
@@ -58,12 +58,12 @@ export function AdminPlayersList() {
   const deleteMutation = useDeletePlayer();
 
   const handleAdd = () => {
-    setEditingPlayerId(null);
+    setEditingPlayer(null);
     setIsFormOpen(true);
   };
 
   const handleEdit = (player: PlayerDto) => {
-    setEditingPlayerId(player.id);
+    setEditingPlayer(player);
     setIsFormOpen(true);
   };
 
@@ -141,12 +141,12 @@ export function AdminPlayersList() {
           isOpen={isFormOpen}
           onClose={() => {
             setIsFormOpen(false);
-            setEditingPlayerId(null);
+            setEditingPlayer(null);
           }}
-          playerId={editingPlayerId}
+          player={editingPlayer}
           onSuccess={() => {
             setIsFormOpen(false);
-            setEditingPlayerId(null);
+            setEditingPlayer(null);
           }}
         />
       )}
@@ -180,15 +180,14 @@ export function AdminPlayersList() {
 function PlayerFormDialog({
   isOpen,
   onClose,
-  playerId,
+  player,
   onSuccess,
 }: {
   isOpen: boolean;
   onClose: () => void;
-  playerId: string | null;
+  player: PlayerDto | null;
   onSuccess: () => void;
 }) {
-  const { data: playerDetail } = useAdminPlayer(playerId);
   const { data: clubsData } = useAdminClubs(1);
 
   const [formData, setFormData] = useState<AdminCreatePlayerCommand>({
@@ -204,29 +203,52 @@ function PlayerFormDialog({
     seasons: [],
   });
 
-  // Load data when editing
-  useState(() => {
-    if (playerDetail) {
+  // Load data when editing or reset for new
+  useEffect(() => {
+    if (player) {
+      // For editing, we need to fetch full details with seasons
+      const fetchPlayerDetails = async () => {
+        try {
+          const details = await adminGetPlayer(player.id);
+          setFormData({
+            name: details.name,
+            surname: details.surname,
+            country_code: details.country_code,
+            position: details.position,
+            birthday: details.birthday || undefined,
+            height: details.height || undefined,
+            weight: details.weight || undefined,
+            attack_reach: details.attack_reach || undefined,
+            block_reach: details.block_reach || undefined,
+            seasons: details.seasons.map((s) => ({
+              season: s.season,
+              club_id: s.club_id,
+              jersey_number: s.jersey_number || undefined,
+              is_player_changed_the_club: s.is_player_changed_the_club,
+              club_in_season: s.club_in_season,
+            })),
+          });
+        } catch (error) {
+          console.error('Failed to fetch player details:', error);
+        }
+      };
+      fetchPlayerDetails();
+    } else {
+      // Reset form for new player
       setFormData({
-        name: playerDetail.name,
-        surname: playerDetail.surname,
-        country_code: playerDetail.country_code,
-        position: playerDetail.position,
-        birthday: playerDetail.birthday || undefined,
-        height: playerDetail.height || undefined,
-        weight: playerDetail.weight || undefined,
-        attack_reach: playerDetail.attack_reach || undefined,
-        block_reach: playerDetail.block_reach || undefined,
-        seasons: playerDetail.seasons.map((s) => ({
-          season: s.season,
-          club_id: s.club_id,
-          jersey_number: s.jersey_number || undefined,
-          is_player_changed_the_club: s.is_player_changed_the_club,
-          club_in_season: s.club_in_season,
-        })),
+        name: "",
+        surname: "",
+        country_code: "",
+        position: "outside_hitter",
+        birthday: undefined,
+        height: undefined,
+        weight: undefined,
+        attack_reach: undefined,
+        block_reach: undefined,
+        seasons: [],
       });
     }
-  });
+  }, [player]);
 
   const createMutation = useCreatePlayer();
   const updateMutation = useUpdatePlayer();
@@ -263,8 +285,8 @@ function PlayerFormDialog({
     e.preventDefault();
 
     try {
-      if (playerId) {
-        await updateMutation.mutateAsync({ playerId, command: formData });
+      if (player) {
+        await updateMutation.mutateAsync({ playerId: player.id, command: formData });
         toast.success("Zawodnik został zaktualizowany");
       } else {
         await createMutation.mutateAsync(formData);
@@ -280,7 +302,7 @@ function PlayerFormDialog({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{playerId ? "Edytuj zawodnika" : "Dodaj zawodnika"}</DialogTitle>
+          <DialogTitle>{player ? "Edytuj zawodnika" : "Dodaj zawodnika"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Basic data */}
@@ -466,7 +488,7 @@ function PlayerFormDialog({
               Anuluj
             </Button>
             <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
-              {playerId ? "Zapisz" : "Dodaj"}
+              {player ? "Zapisz" : "Dodaj"}
             </Button>
           </DialogFooter>
         </form>

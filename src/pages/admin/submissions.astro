@@ -1,9 +1,9 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
-import { AdminSubmissionsList } from "../../components/AdminSubmissionsList";
+import { AdminSubmissionsListWrapper } from "../../components/pages/AdminSubmissionsListWrapper";
 ---
 
 <AdminLayout>
-  <AdminSubmissionsList client:load />
+  <AdminSubmissionsListWrapper client:only="react" />
 </AdminLayout>
 

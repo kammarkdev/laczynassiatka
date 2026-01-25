@@ -17,7 +17,9 @@ export function StaffCard({ coach }: StaffCardProps) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          {coach.name} {coach.surname}
+          <a href={`/coaches/${coach.coach_id}`} className="hover:underline">
+            {coach.name} {coach.surname}
+          </a>
           <CountryFlag countryCode={coach.country_code} size={20} />
         </CardTitle>
       </CardHeader>

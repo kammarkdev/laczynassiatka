@@ -1,0 +1,42 @@
+{
+  "submission_data": {
+    "club": {
+      "name": "Trefl Gdańsk",
+      "country_code": "PL"
+    },
+    "season": "2024/2025",
+    "league": "PlusLiga",
+    "players": [
+      {
+        "name": "Bartosz",
+        "surname": "Kwolek",
+        "position": "outside_hitter",
+        "jersey_number": 7
+      },
+      {
+        "name": "Michał",
+        "surname": "Ruciak",
+        "position": "middle_blocker",
+        "jersey_number": 11
+      },
+      {
+        "name": "Marcin",
+        "surname": "Janusz",
+        "position": "setter",
+        "jersey_number": 1
+      },
+      {
+        "name": "Piotr",
+        "surname": "Nowakowski",
+        "position": "middle_blocker",
+        "jersey_number": 8
+      },
+      {
+        "name": "Damian",
+        "surname": "Wojtaszek",
+        "position": "libero",
+        "jersey_number": 5
+      }
+    ]
+  }
+}

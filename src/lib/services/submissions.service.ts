@@ -139,12 +139,17 @@ export async function reviewSubmission(
 ): Promise<ReviewSubmissionResponseDto | null> {
   const { data: existing, error: existingErr } = await supabase
     .from("user_submissions")
-    .select("id, status")
+    .select("id, status, submission_data")
     .eq("id", submissionId)
     .maybeSingle();
   if (existingErr) throw existingErr;
   if (!existing) return null;
   if (existing.status !== "pending") throw new Error("invalid_status_transition");
+
+  // If approving, process the submission data
+  if (command.status === "accepted") {
+    await processApprovedSubmission(supabase, existing.submission_data);
+  }
 
   const { data, error } = await supabase
     .from("user_submissions")
@@ -166,3 +171,104 @@ export async function reviewSubmission(
     reviewed_by: data.reviewed_by,
   };
 }
+
+async function processApprovedSubmission(supabase: SupabaseClient, submissionData: any): Promise<void> {
+  const data = submissionData as {
+    club: { name: string; country_code: string };
+    season: string;
+    league?: string;
+    players: Array<{ name: string; surname: string; position: string; jersey_number?: number | null }>;
+  };
+
+  // 1. Find or create club
+  let clubId: string;
+  const { data: existingClub } = await supabase
+    .from("clubs")
+    .select("id")
+    .eq("name", data.club.name)
+    .eq("country_code", data.club.country_code)
+    .maybeSingle();
+
+  if (existingClub) {
+    clubId = existingClub.id;
+  } else {
+    const { data: newClub, error: clubError } = await supabase
+      .from("clubs")
+      .insert({ name: data.club.name, country_code: data.club.country_code })
+      .select("id")
+      .single();
+    if (clubError) throw clubError;
+    clubId = newClub.id;
+  }
+
+  // 2. Find or create league (if provided)
+  let leagueId: string | null = null;
+  if (data.league) {
+    const { data: existingLeague } = await supabase
+      .from("leagues")
+      .select("id")
+      .eq("name", data.league)
+      .maybeSingle();
+
+    if (existingLeague) {
+      leagueId = existingLeague.id;
+    } else {
+      const { data: newLeague, error: leagueError } = await supabase
+        .from("leagues")
+        .insert({ name: data.league, country_code: data.club.country_code })
+        .select("id")
+        .single();
+      if (leagueError) throw leagueError;
+      leagueId = newLeague.id;
+    }
+
+    // 3. Create seasons_leagues entry
+    await supabase
+      .from("seasons_leagues")
+      .upsert({ club_id: clubId, league_id: leagueId, season: data.season })
+      .select();
+  }
+
+  // 4. Create players
+  for (const playerData of data.players) {
+    // Find or create player
+    let playerId: string;
+    const { data: existingPlayer } = await supabase
+      .from("player")
+      .select("id")
+      .eq("name", playerData.name)
+      .eq("surname", playerData.surname)
+      .maybeSingle();
+
+    if (existingPlayer) {
+      playerId = existingPlayer.id;
+    } else {
+      const { data: newPlayer, error: playerError } = await supabase
+        .from("player")
+        .insert({
+          name: playerData.name,
+          surname: playerData.surname,
+          country_code: data.club.country_code,
+          position: playerData.position,
+        })
+        .select("id")
+        .single();
+      if (playerError) throw playerError;
+      playerId = newPlayer.id;
+    }
+
+    // Create players_seasons entry
+    await supabase
+      .from("players_seasons")
+      .upsert({
+        player_id: playerId,
+        club_id: clubId,
+        season: data.season,
+        jersey_number: playerData.jersey_number || null,
+        is_player_changed_the_club: false,
+        club_in_season: 1,
+      })
+      .select();
+  }
+}
+

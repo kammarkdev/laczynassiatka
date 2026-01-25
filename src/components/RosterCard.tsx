@@ -1,6 +1,7 @@
 import type { ClubRosterPlayerDto } from "../../types.ts";
 import { CountryFlag } from "./CountryFlag";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getPositionName } from "../lib/utils/positions";
 
 interface RosterCardProps {
   player: ClubRosterPlayerDto;
@@ -61,7 +62,7 @@ export function RosterCard({ player, onPlayerClick }: RosterCardProps) {
         </div>
         <div className="flex justify-between">
           <span className="text-muted-foreground">Pozycja:</span>
-          <span>{player.position}</span>
+          <span>{getPositionName(player.position)}</span>
         </div>
       </CardContent>
     </Card>
