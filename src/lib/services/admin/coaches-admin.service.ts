@@ -10,8 +10,8 @@ export const adminCreateCoachCommandSchema = z.object({
   name: z.string().min(1).max(100),
   surname: z.string().min(1).max(100),
   country_code: z.string().length(2),
-  birthday: z.string().date().optional(),
-  player_id: uuidSchema.optional().nullable(),
+  birthday: z.preprocess((val) => (val === "" ? undefined : val), z.string().date().optional()),
+  player_id: z.preprocess((val) => (val === "" || val === null ? undefined : val), uuidSchema.optional().nullable()),
   seasons: z
     .array(
       z.object({

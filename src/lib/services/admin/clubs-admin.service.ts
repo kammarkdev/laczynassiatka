@@ -7,8 +7,8 @@ import type { AdminCreateClubCommand, AdminUpdateClubCommand, ClubDto } from "..
 export const adminCreateClubCommandSchema = z.object({
   name: z.string().min(1).max(200),
   country_code: z.string().length(2),
-  city: z.string().min(1).max(100).optional(),
-  logo_url: z.string().url().optional(),
+  city: z.preprocess((val) => (val === "" ? undefined : val), z.string().min(1).max(100).optional()),
+  logo_url: z.preprocess((val) => (val === "" ? undefined : val), z.string().url().optional()),
   founded_year: z
     .number()
     .int()
@@ -65,33 +65,33 @@ export async function updateClub(
 
 export async function deleteClub(supabase: SupabaseClient, clubId: string): Promise<void> {
   // check for relationships
-  const { data: playersCheck } = await supabase
+  const { count: playersCount, error: playersError } = await supabase
     .from("players_seasons")
-    .select("player_id", { count: "exact", head: true })
-    .eq("club_id", clubId)
-    .limit(1);
+    .select("*", { count: "exact", head: true })
+    .eq("club_id", clubId);
 
-  if (playersCheck && playersCheck.length > 0) {
+  if (playersError) throw playersError;
+  if (playersCount && playersCount > 0) {
     throw new Error("constraint_violation:players_seasons");
   }
 
-  const { data: coachesCheck } = await supabase
+  const { count: coachesCount, error: coachesError } = await supabase
     .from("coaches_seasons")
-    .select("coach_id", { count: "exact", head: true })
-    .eq("club_id", clubId)
-    .limit(1);
+    .select("*", { count: "exact", head: true })
+    .eq("club_id", clubId);
 
-  if (coachesCheck && coachesCheck.length > 0) {
+  if (coachesError) throw coachesError;
+  if (coachesCount && coachesCount > 0) {
     throw new Error("constraint_violation:coaches_seasons");
   }
 
-  const { data: seasonsCheck } = await supabase
+  const { count: seasonsCount, error: seasonsError } = await supabase
     .from("seasons_leagues")
-    .select("season", { count: "exact", head: true })
-    .eq("club_id", clubId)
-    .limit(1);
+    .select("*", { count: "exact", head: true })
+    .eq("club_id", clubId);
 
-  if (seasonsCheck && seasonsCheck.length > 0) {
+  if (seasonsError) throw seasonsError;
+  if (seasonsCount && seasonsCount > 0) {
     throw new Error("constraint_violation:seasons_leagues");
   }
 

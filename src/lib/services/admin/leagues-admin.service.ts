@@ -47,13 +47,13 @@ export async function updateLeague(
 
 export async function deleteLeague(supabase: SupabaseClient, leagueId: string): Promise<void> {
   // check for relationships
-  const { data: seasonsCheck } = await supabase
+  const { count: seasonsCount, error: seasonsError } = await supabase
     .from("seasons_leagues")
-    .select("season", { count: "exact", head: true })
-    .eq("league_id", leagueId)
-    .limit(1);
+    .select("*", { count: "exact", head: true })
+    .eq("league_id", leagueId);
 
-  if (seasonsCheck && seasonsCheck.length > 0) {
+  if (seasonsError) throw seasonsError;
+  if (seasonsCount && seasonsCount > 0) {
     throw new Error("constraint_violation:seasons_leagues");
   }
 

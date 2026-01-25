@@ -26,7 +26,7 @@ export const adminCreatePlayerCommandSchema = z.object({
     "outside_opposite",
     "unknown",
   ]),
-  birthday: z.string().date().optional(),
+  birthday: z.preprocess((val) => (val === "" ? undefined : val), z.string().date().optional()),
   height: z.number().int().min(0).max(400).optional(),
   weight: z.number().int().min(0).max(300).optional(),
   attack_reach: z.number().int().min(0).max(400).optional(),
